@@ -1,0 +1,16 @@
+[tool.poetry]
+name = "veidt"
+version = "0.1.0"
+description = "Webcomic viewer"
+authors = ["Radon Rosborough <radon.neon@gmail.com>"]
+license = "MIT"
+
+[tool.poetry.dependencies]
+python = "^3.8"
+alembic = "^1.6.5"
+
+[tool.poetry.dev-dependencies]
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
