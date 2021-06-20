@@ -18,6 +18,8 @@ boto3 = "^1.17.97"
 beautifulsoup4 = "^4.9.3"
 lxml = "^4.6.3"
 sendgrid = "^6.7.1"
+requests = "^2.25.1"
+dateparser = "^1.0.0"
 
 [tool.poetry.dev-dependencies]
 

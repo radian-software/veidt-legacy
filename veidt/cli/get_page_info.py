@@ -1,0 +1,27 @@
+import argparse
+import importlib
+import requests
+
+parser = argparse.ArgumentParser()
+parser.add_argument("comic")
+parser.add_argument("url")
+args = parser.parse_args()
+
+Page = importlib.import_module(f"veidt.comics.{args.comic}").Page
+
+page = Page(args.url, "unknown")
+page.fetch()
+
+prev_url = page.get_previous_page_url()
+next_url = page.get_next_page_url()
+posted_date = page.get_posted_date().strftime("%Y-%m-%d")
+
+print(f"URLs:")
+print(f"- (previous) {prev_url and requests.compat.urljoin(page.url, prev_url)}")
+print(f"- (current)  {page.url}")
+print(f"- (next)     {next_url and requests.compat.urljoin(page.url, next_url)}")
+print(f"- (content)  {requests.compat.urljoin(page.url, page.get_content_url())}")
+print()
+print(f"Alt text: {page.get_alt_text()}")
+print(f"Commentary: {page.get_commentary()}")
+print(f"Posted date: {posted_date}")
