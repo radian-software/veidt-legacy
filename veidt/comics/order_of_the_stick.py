@@ -1,0 +1,28 @@
+import re
+
+import requests
+
+from veidt import scrape
+
+
+class Page(scrape.Page):
+    def get_previous_page_url(self):
+        prev = self.soup.find("img", src=re.compile("Back")).find_parent("a")["href"]
+        if requests.compat.urljoin(self.url, prev) != self.url:
+            return prev
+
+    def get_next_page_url(self):
+        next = self.soup.find("img", src=re.compile("Next")).find_parent("a")["href"]
+        if requests.compat.urljoin(self.url, next) != self.url:
+            return next
+
+    def get_content_url(self):
+        return self.soup.find("img", src=re.compile("comics/oots"))["src"]
+
+    def get_page_title(self):
+        return (
+            self.soup.find_all("img", src=re.compile("Back"))[-1]
+            .find_parent("table")
+            .find("b")
+            .text
+        )

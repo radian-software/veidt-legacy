@@ -31,7 +31,21 @@ class Page:
     @abc.abstractmethod
     def get_content_url(self):
         """
-        Get link to full resolution image for page.
+        Get link to full resolution image for page, or None if the
+        page cannot be displayed as a simple image.
+        """
+        pass
+
+    def get_iframe_url(self):
+        """
+        Get link to URL to embed as iframe to display the page
+        properly.
+        """
+        pass
+
+    def get_page_title(self):
+        """
+        Get pretty name of page.
         """
         pass
 

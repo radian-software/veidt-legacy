@@ -1,0 +1,22 @@
+import dateparser
+
+from veidt import scrape
+
+
+class Page(scrape.Page):
+    def get_previous_page_url(self):
+        if elt := self.soup.find("a", {"class": "navi-prev"}):
+            return elt["href"]
+
+    def get_next_page_url(self):
+        if elt := self.soup.find("a", {"class": "navi-next"}):
+            return elt["href"]
+
+    def get_content_url(self):
+        return self.soup.find("div", id="comic-1").find("img")["src"]
+
+    def get_alt_text(self):
+        return self.soup.find("div", id="comic-1").find("img")["title"]
+
+    def get_posted_date(self):
+        return dateparser.parse(self.soup.find("span", {"class": "post-date"}).text)

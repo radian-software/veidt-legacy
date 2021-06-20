@@ -14,7 +14,8 @@ page.fetch()
 
 prev_url = page.get_previous_page_url()
 next_url = page.get_next_page_url()
-posted_date = page.get_posted_date().strftime("%Y-%m-%d")
+if posted_date := page.get_posted_date():
+    posted_date = posted_date.strftime("%Y-%m-%d")
 
 print(f"URLs:")
 print(f"- (previous) {prev_url and requests.compat.urljoin(page.url, prev_url)}")
