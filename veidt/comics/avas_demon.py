@@ -10,24 +10,31 @@ FIRST_PAGE = "https://avasdemon.com/pages.php#0001"
 
 
 class Page(scrape.Page):
-    def fetch(self):
+    def fetch(self, shared=None):
         self.cur_page = int(re.search(r"[0-9]+", self.url).group(0))
-        timestamp = int(datetime.datetime.now().timestamp())
-        code = bytes.fromhex(
-            re.search(
-                r'ad_cql="([0-9a-f]+)"',
-                requests.get(
-                    f"https://avasdemon.com/js/comicQuickLinks.js"
-                ).content.decode(),
-            ).group(1)
-        ).decode()
-        self.last_page = int(re.search(r"lastComicPage=([0-9]+)", code).group(1))
-        self.special_pages = ast.literal_eval(
-            re.search(r"pages_special_pages=(\[[0-9, ]+\])", code).group(1)
-        )
-        self.chapter_pages = ast.literal_eval(
-            re.search(r"pages_chapter_beginnings=(\[[0-9, ]+\])", code).group(1)
-        )
+        if not shared:
+            timestamp = int(datetime.datetime.now().timestamp())
+            code = bytes.fromhex(
+                re.search(
+                    r'ad_cql="([0-9a-f]+)"',
+                    requests.get(
+                        f"https://avasdemon.com/js/comicQuickLinks.js"
+                    ).content.decode(),
+                ).group(1)
+            ).decode()
+            shared = {
+                "last_page": int(re.search(r"lastComicPage=([0-9]+)", code).group(1)),
+                "special_pages": ast.literal_eval(
+                    re.search(r"pages_special_pages=(\[[0-9, ]+\])", code).group(1)
+                ),
+                "chapter_pages": ast.literal_eval(
+                    re.search(r"pages_chapter_beginnings=(\[[0-9, ]+\])", code).group(1)
+                ),
+            }
+        self.last_page = shared["last_page"]
+        self.special_pages = shared["special_pages"]
+        self.chapter_pages = shared["chapter_pages"]
+        return shared
 
     def get_previous_page_url(self):
         page = self.cur_page - 1
@@ -55,6 +62,5 @@ class Page(scrape.Page):
         if self.cur_page in self.special_pages:
             return self.url
 
-    def get_chapter_title(self):
-        if self.cur_page in self.chapter_pages:
-            return True
+    def get_chapter(self):
+        return self.cur_page in self.chapter_pages or None

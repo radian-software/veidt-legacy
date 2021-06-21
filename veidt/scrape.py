@@ -1,4 +1,5 @@
 import abc
+import enum
 
 import bs4
 import requests
@@ -9,8 +10,15 @@ class Page(abc.ABC):
         self.url = url
         self.index = index
 
-    def fetch(self):
+    def fetch(self, shared=None):
         self.soup = bs4.BeautifulSoup(requests.get(self.url).content, "lxml")
+        kwargs = {}
+        if shared:
+            kwargs["shared"] = shared
+        self.postfetch(**kwargs)
+
+    def postfetch(self, shared=None):
+        pass
 
     @abc.abstractmethod
     def get_previous_page_url(self):
@@ -38,17 +46,9 @@ class Page(abc.ABC):
 
     def get_iframe_url(self):
         """
-        Get link to URL to embed as iframe to display the page
-        properly.
+        Get link to embed as iframe to display the page properly.
         """
         pass
-
-    def get_chapter(self):
-        """
-        If this page starts a new chapter, return the name of the
-        chapter. Otherwise return None. If the name of the chapter
-        can't be extracted, simply return True.
-        """
 
     def get_page_title(self):
         """
@@ -73,5 +73,29 @@ class Page(abc.ABC):
         """
         Get timestamp when page was posted, as datetime object, or
         None if unknown.
+        """
+        pass
+
+    def get_chapter(self):
+        """
+        Return the name of the current chapter. There are a few
+        allowable semantics for this function, depending on the
+        available data.
+
+        The simplest is to return the chapter name for every chapter.
+
+        You can also return None for every page, if the webcomic
+        doesn't have chapters.
+
+        If the chapters are unnamed, you can return sequential
+        integers starting from 1 to indicate the chapter of each page.
+
+        In the case that you can only tell there's a new chapter when
+        you reach its first page, you can return a chapter name for the first
+        page of each chapter, and None for the rest.
+
+        If you're in the above situation but the chapters are unnamed,
+        you can return True for the first page of each chapter, and
+        False for the rest.
         """
         pass

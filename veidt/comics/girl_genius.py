@@ -19,3 +19,9 @@ class Page(scrape.Page):
 
     def get_posted_date(self):
         return dateparser.parse(self.soup.find("div", id="datestring").text)
+
+    def get_chapter(self):
+        elt = self.soup.find("div", id="storylines").find("option", selected=True)
+        while elt.text.startswith("---"):
+            elt = elt.previous_sibling
+        return elt.text

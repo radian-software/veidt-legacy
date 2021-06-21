@@ -1,4 +1,8 @@
+import re
+
+import bs4
 import dateparser.search
+import requests
 
 from veidt import scrape
 
@@ -6,6 +10,20 @@ FIRST_PAGE = "https://www.paranatural.net/comic/chapter-1"
 
 
 class Page(scrape.Page):
+    def postfetch(self, shared=None):
+        if not shared:
+            shared = {
+                div.find("a")["href"]: re.sub(
+                    r"Ch\. ?[0-9]+ - ", "", div.find("a").text
+                )
+                for div in bs4.BeautifulSoup(
+                    requests.get("https://www.paranatural.net/comic/archive").content,
+                    "lxml",
+                ).find_all("div", {"class": "cc-storyline-header"})
+            }
+        self.chapters = shared
+        return shared
+
     def get_previous_page_url(self):
         if elt := self.soup.find("a", rel="prev"):
             return elt["href"]
@@ -27,3 +45,6 @@ class Page(scrape.Page):
         return dateparser.search.search_dates(
             self.soup.find("div", {"class": "cc-publishtime"}).text
         )[0][1]
+
+    def get_chapter(self):
+        return self.chapters.get(self.url)

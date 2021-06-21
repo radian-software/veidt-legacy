@@ -9,6 +9,9 @@ FIRST_PAGE = "https://www.gunnerkrigg.com/?p=1"
 
 
 class Page(scrape.Page):
+    def postfetch(self):
+        self.cur_page = int(re.search(r"[0-9]+", self.url).group(0))
+
     def get_previous_page_url(self):
         return (
             self.soup.find("img", src=re.compile("prev")).find_parent("a").get("href")
@@ -31,3 +34,17 @@ class Page(scrape.Page):
         return dateparser.search.search_dates(
             self.soup.find("div", {"class": "content"}).text
         )[0][1]
+
+    def get_chapter(self):
+        return re.sub(
+            r"Chapter [0-9]+: ",
+            "",
+            max(
+                (
+                    opt
+                    for opt in self.soup.find("select").find_all("option")
+                    if 97 >= int(opt["value"])
+                ),
+                key=lambda opt: opt["value"],
+            ).text,
+        )
