@@ -20,6 +20,8 @@ lxml = "^4.6.3"
 sendgrid = "^6.7.1"
 requests = "^2.25.1"
 dateparser = "^1.0.0"
+python-dotenv = "^0.18.0"
+psycopg2 = "^2.9.1"
 
 [tool.poetry.dev-dependencies]
 
