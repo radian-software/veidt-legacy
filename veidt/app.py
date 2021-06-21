@@ -19,7 +19,7 @@ app = flask.Flask(__name__, template_folder=os.path.abspath("templates"))
 app.secret_key = base64.b64decode(os.environ["FLASK_SECRET_KEY"])
 
 if app.config["ENV"] != "development":
-    flask_talisman.Talisman(app)
+    flask_talisman.Talisman(app, content_security_policy=None)
 
 login_manager = flask_login.LoginManager()
 login_manager.init_app(app)
@@ -53,6 +53,11 @@ def load_user(user_id):
         return None
 
 
+@app.route("/")
+def index():
+    return flask.redirect("/comic")
+
+
 @app.route("/login")
 def login():
     return flask.render_template("login.djhtml")
@@ -68,11 +73,17 @@ def login_post():
             return flask.abort(401)
         if not bcrypt.checkpw(password.encode(), user.pw_bcrypt.encode()):
             return flask.abort(401)
-        flask_login.login_user(FlaskUser(user))
+        flask_login.login_user(FlaskUser(user), remember=True)
         redirect = flask.session.get("next", "/")
         if not redirect.startswith("/"):
             return flask.abort(400)
         return flask.redirect(redirect)
+
+
+@app.route("/logout")
+def logout():
+    flask_login.logout_user()
+    return flask.redirect("/")
 
 
 @app.route("/comic")
