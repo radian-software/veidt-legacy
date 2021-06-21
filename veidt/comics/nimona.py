@@ -1,5 +1,7 @@
 from veidt import scrape
 
+FIRST_PAGE = "https://www.comicextra.com/nimona/chapter-TPB/1"
+
 
 class Page(scrape.Page):
     def get_previous_page_url(self):

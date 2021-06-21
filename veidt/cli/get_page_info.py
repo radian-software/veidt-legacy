@@ -17,11 +17,16 @@ next_url = page.get_next_page_url()
 if posted_date := page.get_posted_date():
     posted_date = posted_date.strftime("%Y-%m-%d")
 
+if url := page.get_content_url():
+    content_url = requests.compat.urljoin(page.url, url)
+else:
+    content_url = "iframe " + requests.compat.urljoin(page.url, page.get_iframe_url())
+
 print(f"URLs:")
 print(f"- (previous) {prev_url and requests.compat.urljoin(page.url, prev_url)}")
 print(f"- (current)  {page.url}")
 print(f"- (next)     {next_url and requests.compat.urljoin(page.url, next_url)}")
-print(f"- (content)  {requests.compat.urljoin(page.url, page.get_content_url())}")
+print(f"- (content)  {content_url}")
 print()
 print(f"Alt text: {page.get_alt_text()}")
 print(f"Commentary: {page.get_commentary()}")

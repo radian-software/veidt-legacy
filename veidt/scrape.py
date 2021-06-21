@@ -4,7 +4,7 @@ import bs4
 import requests
 
 
-class Page:
+class Page(abc.ABC):
     def __init__(self, url, index):
         self.url = url
         self.index = index
@@ -42,6 +42,13 @@ class Page:
         properly.
         """
         pass
+
+    def get_chapter(self):
+        """
+        If this page starts a new chapter, return the name of the
+        chapter. Otherwise return None. If the name of the chapter
+        can't be extracted, simply return True.
+        """
 
     def get_page_title(self):
         """

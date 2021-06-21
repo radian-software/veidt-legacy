@@ -2,6 +2,8 @@ import dateparser.search
 
 from veidt import scrape
 
+FIRST_PAGE = "https://www.sleeplessdomain.com/comic/chapter-1-cover"
+
 
 class Page(scrape.Page):
     def get_previous_page_url(self):

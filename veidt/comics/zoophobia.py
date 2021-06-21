@@ -1,5 +1,7 @@
 from veidt import scrape
 
+FIRST_PAGE = "https://zoophobiacomic.com/post/127351123949"
+
 
 class Page(scrape.Page):
     def get_previous_page_url(self):

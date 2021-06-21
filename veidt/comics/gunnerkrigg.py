@@ -5,6 +5,8 @@ import requests
 
 from veidt import scrape
 
+FIRST_PAGE = "https://www.gunnerkrigg.com/?p=1"
+
 
 class Page(scrape.Page):
     def get_previous_page_url(self):
