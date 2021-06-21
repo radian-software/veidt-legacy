@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>{{ webpage_title }}</title>
+  </head>
+  <body>
+    {% if content_type == PageContentType.IMAGE %}
+    <img src="{{ content_url }}" />
+    {% elif content_type == PageContentType.IFRAME %}
+    <iframe src="{{ content_url }}"></iframe>
+    {% else %}
+    {{ raise("unknown content_type") }}
+    {% endif %}
+  </body>
+</html>

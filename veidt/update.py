@@ -2,6 +2,7 @@ import datetime
 import logging
 import os
 
+import requests
 import sqlalchemy as sa
 
 from veidt import Session
@@ -74,10 +75,10 @@ class Updater:
                     session.add(page)
                 page.page_url = page_url
                 if url := scraped_page.get_content_url():
-                    page.content_url = url
+                    page.content_url = requests.compat.urljoin(page_url, url)
                     page.content_type = PageContentType.IMAGE
                 elif url := scraped_page.get_iframe_url():
-                    page.content_url = url
+                    page.content_url = requests.compat.urljoin(page_url, url)
                     page.content_type = PageContentType.IFRAME
                 else:
                     raise ValueError(
@@ -91,14 +92,14 @@ class Updater:
                     if chapter != chapter_name:
                         chapter_name = chapter if isinstance(chapter, str) else None
                         if not chapter_num:
-                            chapter_num = 1
+                            chapter_num = 0
                         chapter_num += 1
                 page.chapter_name = chapter_name
                 page.chapter_num = chapter_num
                 page.updated_time_ms = now_ms
                 page.tainted = False
                 if url := scraped_page.get_next_page_url():
-                    page_url = url
+                    page_url = requests.compat.urljoin(page_url, url)
                     page_num += 1
                 else:
                     logging.info(f"Up to date on {comic_slug}")

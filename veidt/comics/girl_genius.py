@@ -12,11 +12,11 @@ BUY = "https://www.girlgeniusonline.com/shop.php/girlgenius.aspx"
 class ScrapedPage(scraper.ScrapedPage):
     def get_previous_page_url(self):
         if elt := self.soup.find("a", id="topprev"):
-            return elt["href"]
+            return elt["href"].replace("http://", "https://")
 
     def get_next_page_url(self):
         if elt := self.soup.find("a", id="topnext"):
-            return elt["href"]
+            return elt["href"].replace("http://", "https://")
 
     def get_content_url(self):
         return self.soup.find("img", alt="Comic")["src"]

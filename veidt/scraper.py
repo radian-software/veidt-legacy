@@ -10,13 +10,18 @@ import veidt.comics
 
 
 def get_all_comic_slugs():
-    return [info.name for info in pkgutil.walk_packages(veidt.comics.__path__)]
+    return [
+        info.name.replace("_", "-")
+        for info in pkgutil.walk_packages(veidt.comics.__path__)
+    ]
 
 
 class Scraper:
     def __init__(self, comic_slug):
+        assert "_" not in comic_slug
         self.comic_slug = comic_slug
-        module = importlib.import_module(f"veidt.comics.{comic_slug}")
+        mod_basename = comic_slug.replace("-", "_")
+        module = importlib.import_module(f"veidt.comics.{mod_basename}")
         self.ScrapedPage = module.ScrapedPage
         self.first_page_url = module.FIRST_PAGE
         self.comic_name = module.NAME
