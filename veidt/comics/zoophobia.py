@@ -1,9 +1,9 @@
-from veidt import scrape
+from veidt import interface
 
 FIRST_PAGE = "https://zoophobiacomic.com/post/127351123949"
 
 
-class Page(scrape.Page):
+class Page(interface.Page):
     def get_previous_page_url(self):
         if elt := self.soup.find("a", {"class": "previous-button"}):
             return elt["href"]

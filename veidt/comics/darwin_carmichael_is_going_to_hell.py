@@ -1,11 +1,11 @@
 import dateparser
 
-from veidt import scrape
+from veidt import interface
 
 FIRST_PAGE = "http://dcisgoingtohell.com/introducing/"
 
 
-class Page(scrape.Page):
+class Page(interface.Page):
     def get_previous_page_url(self):
         if elt := self.soup.find("a", {"class": "navi-prev"}):
             return elt["href"]

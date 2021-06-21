@@ -2,12 +2,12 @@ import re
 
 import requests
 
-from veidt import scrape
+from veidt import interface
 
 FIRST_PAGE = "https://www.giantitp.com/comics/oots0001.html"
 
 
-class Page(scrape.Page):
+class Page(interface.Page):
     def get_previous_page_url(self):
         prev = self.soup.find("img", src=re.compile("Back")).find_parent("a")["href"]
         if requests.compat.urljoin(self.url, prev) != self.url:

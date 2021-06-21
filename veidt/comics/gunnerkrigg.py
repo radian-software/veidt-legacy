@@ -3,12 +3,12 @@ import re
 import dateparser.search
 import requests
 
-from veidt import scrape
+from veidt import interface
 
 FIRST_PAGE = "https://www.gunnerkrigg.com/?p=1"
 
 
-class Page(scrape.Page):
+class Page(interface.Page):
     def postfetch(self):
         self.cur_page = int(re.search(r"[0-9]+", self.url).group(0))
 

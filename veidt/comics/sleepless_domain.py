@@ -4,12 +4,12 @@ import bs4
 import dateparser.search
 import requests
 
-from veidt import scrape
+from veidt import interface
 
 FIRST_PAGE = "https://www.sleeplessdomain.com/comic/chapter-1-cover"
 
 
-class Page(scrape.Page):
+class Page(interface.Page):
     def postfetch(self, shared=None):
         if not shared:
             shared = {

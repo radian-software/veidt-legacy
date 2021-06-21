@@ -4,12 +4,12 @@ import re
 
 import requests
 
-from veidt import scrape
+from veidt import interface
 
 FIRST_PAGE = "https://avasdemon.com/pages.php#0001"
 
 
-class Page(scrape.Page):
+class Page(interface.Page):
     def fetch(self, shared=None):
         self.cur_page = int(re.search(r"[0-9]+", self.url).group(0))
         if not shared:
