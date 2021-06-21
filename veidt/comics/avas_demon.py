@@ -44,22 +44,22 @@ class ScrapedPage(scraper.ScrapedPage):
         if page < 1:
             return
         if page in self.special_pages:
-            return f"https://avasdemon.com/{page}.html"
+            return f"https://avasdemon.com/{page:04}.html"
         else:
-            return f"https://avasdemon.com/pages.php#{page}"
+            return f"https://avasdemon.com/pages.php#{page:04}"
 
     def get_next_page_url(self):
         page = self.cur_page + 1
         if page > self.last_page:
             return
         if page in self.special_pages:
-            return f"https://avasdemon.com/{page}.html"
+            return f"https://avasdemon.com/{page:04}.html"
         else:
-            return f"https://avasdemon.com/pages.php#{page}"
+            return f"https://avasdemon.com/pages.php#{page:04}"
 
     def get_content_url(self):
         if self.cur_page not in self.special_pages:
-            return f"https://avasdemon.com/pages/{self.cur_page}.png"
+            return f"https://avasdemon.com/pages/{self.cur_page:04}.png"
 
     def get_iframe_url(self):
         if self.cur_page in self.special_pages:

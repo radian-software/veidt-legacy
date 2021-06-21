@@ -1,6 +1,6 @@
 from veidt import scraper
 
-FIRST_PAGE = "https://zoophobiacomic.com/post/127351123949"
+FIRST_PAGE = "https://zoophobiawebcomic.tumblr.com/post/124031840759"
 NAME = "Zoophobia"
 AUTHOR = "Vivienne Medrano"
 

@@ -32,13 +32,13 @@ class Updater:
             session.commit()
             if comic.fetched and scraper.completed:
                 logging.info(
-                    f"Not checking for updates on {comic_slug} as it is completed"
+                    f"Not checking for updates on {comic_slug} as it is completed and fetched"
                 )
                 return
             logging.info(f"Checking for updates on {comic_slug}")
             if last_page := (
                 session.query(Page)
-                .filter_by(comic_slug=comic_slug)
+                .filter_by(comic_slug=comic_slug, tainted=False)
                 .order_by(Page.page_num.desc())
                 .first()
             ):
@@ -63,7 +63,9 @@ class Updater:
                     .filter_by(comic_slug=comic_slug, page_num=page_num)
                     .first()
                 )
-                if not page:
+                if not page or page.tainted:
+                    if page and page.tainted:
+                        session.delete(page)
                     page = Page(
                         comic_slug=comic_slug,
                         page_num=page_num,
@@ -88,16 +90,21 @@ class Updater:
                 if chapter := scraped_page.get_chapter():
                     if chapter != chapter_name:
                         chapter_name = chapter if isinstance(chapter, str) else None
+                        if not chapter_num:
+                            chapter_num = 1
                         chapter_num += 1
                 page.chapter_name = chapter_name
                 page.chapter_num = chapter_num
                 page.updated_time_ms = now_ms
+                page.tainted = False
                 if url := scraped_page.get_next_page_url():
                     page_url = url
                     page_num += 1
                 else:
                     logging.info(f"Up to date on {comic_slug}")
+                    session.query(Page).filter_by(tainted=True).delete()
                     comic.fetched = True
+                    session.commit()
                     break
                 session.commit()
 
