@@ -9,9 +9,8 @@ DONATE = "https://www.patreon.com/girlgenius"
 BUY = "https://www.girlgeniusonline.com/shop.php/girlgenius.aspx"
 
 
-# Skipping over
-# https://www.girlgeniusonline.com/comic.php?date=20091027 which is a
-# nonstandard format, and noncanonical anyway.
+# Skipping over a couple of nonstandard announcement pages that break
+# the parser, hence the hardcoded replacements.
 class ScrapedPage(scraper.ScrapedPage):
     def get_previous_page_url(self):
         if elt := self.soup.find("a", id="topprev"):
@@ -22,6 +21,10 @@ class ScrapedPage(scraper.ScrapedPage):
                     "20091027",
                     "20091026",
                 )
+                .replace(
+                    "20150521",
+                    "20150520",
+                )
             )
 
     def get_next_page_url(self):
@@ -30,6 +33,7 @@ class ScrapedPage(scraper.ScrapedPage):
                 elt["href"]
                 .replace("http://", "https://")
                 .replace("20091027", "20091028")
+                .replace("20150521", "20150522")
             )
 
     def get_content_url(self):

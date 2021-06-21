@@ -12,6 +12,10 @@ class PageContentType(enum.Enum):
     IFRAME = 2
 
 
+class SubscriptionPlan(enum.Enum):
+    MONTHLY_STANDARD = 1
+
+
 class Comic(Base):
 
     __tablename__ = "comic"
@@ -59,3 +63,12 @@ class User(Base):
     updated_time_ms = sa.Column(sa.BigInteger, nullable=False)
     sent_verification_email_time_ms = sa.Column(sa.BigInteger)
     account_verified_time_ms = sa.Column(sa.BigInteger)
+    subscription_expires_time_ms = sa.Column(sa.BigInteger)
+
+
+class Payment(Base):
+
+    __tablename__ = "payment"
+
+    id = sa.Column(sa.Integer, primary_key=True)
+    charged_ms = sa.Column(sa.BigInteger, nullable=False)

@@ -36,7 +36,11 @@ class ScrapedPage(scraper.ScrapedPage):
 
     def get_posted_date(self):
         return dateparser.search.search_dates(
-            self.soup.find("div", {"class": "content"}).text
+            "".join(
+                child
+                for child in self.soup.find("div", {"class": "content"}).children
+                if isinstance(child, str)
+            )
         )[0][1]
 
     def get_chapter(self):
