@@ -25,6 +25,10 @@ class ScrapedPage(scraper.ScrapedPage):
                     "20150521",
                     "20150520",
                 )
+                .replace(
+                    "20180107",
+                    "20180105",
+                )
             )
 
     def get_next_page_url(self):
@@ -34,6 +38,7 @@ class ScrapedPage(scraper.ScrapedPage):
                 .replace("http://", "https://")
                 .replace("20091027", "20091028")
                 .replace("20150521", "20150522")
+                .replace("20180107", "20180108")
             )
 
     def get_content_url(self):
