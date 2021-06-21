@@ -45,6 +45,7 @@ class Page(Base):
     created_time_ms = sa.Column(sa.BigInteger, nullable=False)
     updated_time_ms = sa.Column(sa.BigInteger, nullable=False)
     tainted = sa.Column(sa.Boolean, nullable=False)
+    content_sha256 = sa.Column(sa.String(64))
 
 
 class User(Base):

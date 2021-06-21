@@ -35,6 +35,7 @@ class Scraper:
         if isinstance(self.purchase_urls, str):
             self.purchase_urls = [self.purchase_urls]
         self.completed = getattr(module, "COMPLETED", False)
+        self.avoid_hotlinking = getattr(module, "NO_HOTLINK", False)
 
 
 class ScrapedPage(abc.ABC):

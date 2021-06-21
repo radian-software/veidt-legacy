@@ -10,6 +10,7 @@ FIRST_PAGE = "https://avasdemon.com/pages.php#0001"
 NAME = "Ava's Demon"
 AUTHOR = "Michelle Fus"
 DONATE = "https://www.avasdemon.com/donate.html"
+NO_HOTLINK = True  # hotlinking blocked via Cloudflare
 
 
 class ScrapedPage(scraper.ScrapedPage):

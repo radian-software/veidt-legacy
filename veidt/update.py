@@ -1,7 +1,13 @@
 import datetime
+import hashlib
+import io
 import logging
+import mimetypes
 import os
 
+import boto3
+import boto3.session
+import magic
 import requests
 import sqlalchemy as sa
 
@@ -54,10 +60,41 @@ class Updater:
                 chapter_num = None
             session.commit()
             shared = None
+            s3_objects = None
             while True:
                 scraped_page = scraper.ScrapedPage(page_url, page_num)
                 logging.info(f"Scraping page {comic_slug}:{page_num} from {page_url}")
                 shared = scraped_page.fetch(shared=shared)
+                if scraper.avoid_hotlinking and (url := scraped_page.get_content_url()):
+                    logging.info(f"Downloading content from {url}")
+                    content = requests.get(url).content
+                    sha256 = hashlib.sha256(content).hexdigest()
+                    ext = mimetypes.guess_extension(
+                        magic.from_buffer(content, mime=True)
+                    )
+                    assert ext
+                    s3_bucket = os.environ["S3_BUCKET"]
+                    s3_path = f"objects/{sha256}{ext}"
+                    if s3_objects is None:
+                        s3_objects = set(
+                            obj.key
+                            for obj in boto3.resource("s3")
+                            .Bucket(s3_bucket)
+                            .objects.filter(Prefix="objects/")
+                        )
+                    if s3_path in s3_objects:
+                        logging.info(
+                            f"Skipping content upload to s3://{s3_bucket}/{s3_path} as it already exists"
+                        )
+                    else:
+                        logging.info(
+                            f"Uploading content with to s3://{s3_bucket}/{s3_path}"
+                        )
+                        boto3.client("s3").upload_fileobj(
+                            io.BytesIO(content),
+                            s3_bucket,
+                            s3_path,
+                        )
                 now_ms = int(datetime.datetime.now().timestamp() * 1000)
                 page = (
                     session.query(Page)
@@ -75,7 +112,14 @@ class Updater:
                     session.add(page)
                 page.page_url = page_url
                 if url := scraped_page.get_content_url():
-                    page.content_url = requests.compat.urljoin(page_url, url)
+                    if scraper.avoid_hotlinking:
+                        region = boto3.session.Session().region_name
+                        page.content_url = (
+                            f"https://{s3_bucket}.s3.{region}.amazonaws.com/{s3_path}"
+                        )
+                        page.content_sha256 = sha256
+                    else:
+                        page.content_url = requests.compat.urljoin(page_url, url)
                     page.content_type = PageContentType.IMAGE
                 elif url := scraped_page.get_iframe_url():
                     page.content_url = requests.compat.urljoin(page_url, url)

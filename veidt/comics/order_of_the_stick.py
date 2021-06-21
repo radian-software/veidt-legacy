@@ -8,6 +8,7 @@ FIRST_PAGE = "https://www.giantitp.com/comics/oots0001.html"
 NAME = "Order of the Stick"
 AUTHOR = "Rich Burlew"
 BUY = "https://www.giantitp.com/Shop.html"
+NO_HOTLINK = True  # hotlinking blocked via Cloudflare
 
 
 class ScrapedPage(scraper.ScrapedPage):

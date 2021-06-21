@@ -10,6 +10,7 @@ BUY = [
     "https://dcisgoingtohell.bigcartel.com/product/darwin-carmichael-is-going-to-hell-the-book",
 ]
 COMPLETED = True
+NO_HOTLINK = True  # it's HTTP only
 
 
 class ScrapedPage(scraper.ScrapedPage):
