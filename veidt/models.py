@@ -1,3 +1,5 @@
+import enum
+
 import sqlalchemy as sa
 from sqlalchemy import orm
 
@@ -20,6 +22,7 @@ class Comic(Base):
     authors = sa.Column(sa.ARRAY(sa.Text), nullable=False)
     donation_urls = sa.Column(sa.ARRAY(sa.Text))
     purchase_urls = sa.Column(sa.ARRAY(sa.Text))
+    fetched = sa.Column(sa.Boolean, nullable=False)
     completed = sa.Column(sa.Boolean, nullable=False)
     created_time_ms = sa.Column(sa.BigInteger, nullable=False)
     updated_time_ms = sa.Column(sa.BigInteger, nullable=False)

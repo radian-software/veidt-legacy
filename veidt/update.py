@@ -1,38 +1,45 @@
 import datetime
+import logging
 import os
 
 import sqlalchemy as sa
 
+from veidt import Session
 from veidt.models import Comic, Page, PageContentType
-from veidt.config import Session
 import veidt.scraper
 
 
 class Updater:
     def update_comic(self, comic_slug):
-        scraper = veidt.scraper.Scraper(comic_slug)
-        now_ms = int(datetime.datetime.now().timestamp() * 1000)
-        with Session() as txn:
-            comic = txn.query(Comic).filter_by(slug=comic_slug).first()
+        with Session() as session:
+            scraper = veidt.scraper.Scraper(comic_slug)
+            now_ms = int(datetime.datetime.now().timestamp() * 1000)
+            logging.info(f"Updating comic metadata for {comic_slug}")
+            comic = session.query(Comic).filter_by(slug=comic_slug).first()
             if not comic:
                 comic = Comic(
                     slug=comic_slug,
+                    fetched=False,
                     created_time_ms=now_ms,
                 )
-                txn.add(comic)
+                session.add(comic)
             comic.name = scraper.comic_name
             comic.authors = scraper.comic_authors
             comic.donation_urls = scraper.donation_urls
             comic.purchase_urls = scraper.purchase_urls
             comic.completed = scraper.completed
             comic.updated_time_ms = now_ms
-        if scraper.completed:
-            return
-        with Session() as txn:
+            session.commit()
+            if comic.fetched and scraper.completed:
+                logging.info(
+                    f"Not checking for updates on {comic_slug} as it is completed"
+                )
+                return
+            logging.info(f"Checking for updates on {comic_slug}")
             if last_page := (
-                txn.query(Page)
+                session.query(Page)
                 .filter_by(comic_slug=comic_slug)
-                .sort_by(Page.page_num.desc())
+                .order_by(Page.page_num.desc())
                 .first()
             ):
                 page_url = last_page.page_url
@@ -44,22 +51,25 @@ class Updater:
                 page_num = 1
                 chapter_name = None
                 chapter_num = None
-        shared = None
-        while True:
-            scraped_page = scraper.ScrapedPage(page_url, page_num)
-            shared = scraped_page.fetch(shared=shared)
-            now_ms = int(datetime.datetime.now().timestamp() * 1000)
-            with Session() as txn:
+            session.commit()
+            shared = None
+            while True:
+                scraped_page = scraper.ScrapedPage(page_url, page_num)
+                logging.info(f"Scraping page {comic_slug}:{page_num} from {page_url}")
+                shared = scraped_page.fetch(shared=shared)
+                now_ms = int(datetime.datetime.now().timestamp() * 1000)
                 page = (
-                    txn.query(Page)
-                    .filter_by(comic_slug=comic_slug, page_index=page_num)
+                    session.query(Page)
+                    .filter_by(comic_slug=comic_slug, page_num=page_num)
                     .first()
                 )
                 if not page:
                     page = Page(
-                        comic_slug=comic_slug, page_num=page_num, created_time_ms=now_ms
+                        comic_slug=comic_slug,
+                        page_num=page_num,
+                        created_time_ms=now_ms,
                     )
-                    txn.add(page)
+                    session.add(page)
                 page.page_url = page_url
                 if url := scraped_page.get_content_url():
                     page.content_url = url
@@ -86,7 +96,10 @@ class Updater:
                     page_url = url
                     page_num += 1
                 else:
+                    logging.info(f"Up to date on {comic_slug}")
+                    comic.fetched = True
                     break
+                session.commit()
 
     def update_all_comics(self):
         for comic_slug in veidt.scraper.get_all_comic_slugs():

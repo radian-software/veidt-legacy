@@ -33,6 +33,7 @@ def upgrade():
         sa.Column("donation_urls", sa.ARRAY(sa.Text)),
         sa.Column("purchase_urls", sa.ARRAY(sa.Text)),
         sa.Column("completed", sa.Boolean, nullable=False),
+        sa.Column("fetched", sa.Boolean, nullable=False),
         sa.Column("created_time_ms", sa.BigInteger, nullable=False),
         sa.Column("updated_time_ms", sa.BigInteger, nullable=False),
         sa.Column("pages_updated_time_ms", sa.BigInteger),
@@ -67,3 +68,4 @@ def downgrade():
     op.drop_table("user")
     op.drop_table("page")
     op.drop_table("comic")
+    op.drop_type("pagecontenttype")

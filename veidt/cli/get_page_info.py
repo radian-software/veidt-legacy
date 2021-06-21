@@ -2,14 +2,16 @@ import argparse
 import importlib
 import requests
 
+import veidt.scraper
+
 parser = argparse.ArgumentParser()
 parser.add_argument("comic")
 parser.add_argument("url")
 args = parser.parse_args()
 
-Page = importlib.import_module(f"veidt.comics.{args.comic}").Page
+ScrapedPage = veidt.scraper.Scraper(args.comic).ScrapedPage
 
-page = Page(args.url, "unknown")
+page = ScrapedPage(args.url, "unknown")
 page.fetch()
 
 prev_url = page.get_previous_page_url()
