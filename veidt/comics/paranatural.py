@@ -7,6 +7,9 @@ import requests
 from veidt import interface
 
 FIRST_PAGE = "https://www.paranatural.net/comic/chapter-1"
+NAME = "Paranatural"
+AUTHOR = "Zack Morrison"
+DONATE = "https://www.patreon.com/paranatural"
 
 
 class Page(interface.Page):

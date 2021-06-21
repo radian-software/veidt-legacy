@@ -6,6 +6,10 @@ import requests
 from veidt import interface
 
 FIRST_PAGE = "https://www.gunnerkrigg.com/?p=1"
+NAME = "Gunnerkrigg Court"
+AUTHOR = "Tom Siddell"
+DONATE = "https://www.patreon.com/gunnerkrigg"
+BUY = "https://www.simonandschuster.com/series/Gunnerkrigg-Court"
 
 
 class Page(interface.Page):

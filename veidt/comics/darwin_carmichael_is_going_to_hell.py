@@ -3,6 +3,13 @@ import dateparser
 from veidt import interface
 
 FIRST_PAGE = "http://dcisgoingtohell.com/introducing/"
+NAME = "Darwin Carmichael is Going to Hell"
+AUTHOR = ["Sophie Goldstein", "Jenn Jordan"]
+BUY = [
+    "https://gumroad.com/l/dcigth",
+    "https://dcisgoingtohell.bigcartel.com/product/darwin-carmichael-is-going-to-hell-the-book",
+]
+COMPLETED = True
 
 
 class Page(interface.Page):

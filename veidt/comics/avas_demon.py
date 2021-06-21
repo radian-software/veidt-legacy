@@ -7,6 +7,9 @@ import requests
 from veidt import interface
 
 FIRST_PAGE = "https://avasdemon.com/pages.php#0001"
+NAME = "Ava's Demon"
+AUTHOR = "Michelle Fus"
+DONATE = "https://www.avasdemon.com/donate.html"
 
 
 class Page(interface.Page):

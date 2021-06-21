@@ -7,6 +7,10 @@ import requests
 from veidt import interface
 
 FIRST_PAGE = "https://www.sleeplessdomain.com/comic/chapter-1-cover"
+NAME = "Sleepless Domain"
+AUTHOR = "Mary Cagle"
+DONATE = "https://www.patreon.com/cubewatermelon"
+BUY = "https://hivemill.com/collections/sleepless-domain"
 
 
 class Page(interface.Page):

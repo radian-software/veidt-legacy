@@ -5,6 +5,9 @@ import requests
 from veidt import interface
 
 FIRST_PAGE = "https://www.giantitp.com/comics/oots0001.html"
+NAME = "Order of the Stick"
+AUTHOR = "Rich Burlew"
+BUY = "https://www.giantitp.com/Shop.html"
 
 
 class Page(interface.Page):

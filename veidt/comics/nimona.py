@@ -1,6 +1,9 @@
 from veidt import interface
 
 FIRST_PAGE = "https://www.comicextra.com/nimona/chapter-TPB/1"
+NAME = "Nimona"
+AUTHOR = "Noelle Stevenson"
+BUY = "https://www.amazon.com/dp/B00N0W1XGU"
 
 
 class Page(interface.Page):

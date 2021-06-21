@@ -3,6 +3,10 @@ import dateparser
 from veidt import interface
 
 FIRST_PAGE = "https://www.girlgeniusonline.com/comic.php?date=20021104"
+NAME = "Girl Genius"
+AUTHOR = ["Phil Foglio", "Kaja Foglio"]
+DONATE = "https://www.patreon.com/girlgenius"
+BUY = "https://www.girlgeniusonline.com/shop.php/girlgenius.aspx"
 
 
 class Page(interface.Page):

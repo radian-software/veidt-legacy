@@ -1,6 +1,8 @@
 from veidt import interface
 
 FIRST_PAGE = "https://zoophobiacomic.com/post/127351123949"
+NAME = "Zoophobia"
+AUTHOR = "Vivienne Medrano"
 
 
 class Page(interface.Page):
