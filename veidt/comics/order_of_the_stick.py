@@ -2,7 +2,7 @@ import re
 
 import requests
 
-from veidt import interface
+from veidt import scraper
 
 FIRST_PAGE = "https://www.giantitp.com/comics/oots0001.html"
 NAME = "Order of the Stick"
@@ -10,7 +10,7 @@ AUTHOR = "Rich Burlew"
 BUY = "https://www.giantitp.com/Shop.html"
 
 
-class Page(interface.Page):
+class ScrapedPage(scraper.ScrapedPage):
     def get_previous_page_url(self):
         prev = self.soup.find("img", src=re.compile("Back")).find_parent("a")["href"]
         if requests.compat.urljoin(self.url, prev) != self.url:

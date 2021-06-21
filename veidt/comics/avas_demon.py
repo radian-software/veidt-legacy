@@ -4,7 +4,7 @@ import re
 
 import requests
 
-from veidt import interface
+from veidt import scraper
 
 FIRST_PAGE = "https://avasdemon.com/pages.php#0001"
 NAME = "Ava's Demon"
@@ -12,7 +12,7 @@ AUTHOR = "Michelle Fus"
 DONATE = "https://www.avasdemon.com/donate.html"
 
 
-class Page(interface.Page):
+class ScrapedPage(scraper.ScrapedPage):
     def fetch(self, shared=None):
         self.cur_page = int(re.search(r"[0-9]+", self.url).group(0))
         if not shared:

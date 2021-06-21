@@ -1,11 +1,11 @@
-from veidt import interface
+from veidt import scraper
 
 FIRST_PAGE = "https://zoophobiacomic.com/post/127351123949"
 NAME = "Zoophobia"
 AUTHOR = "Vivienne Medrano"
 
 
-class Page(interface.Page):
+class ScrapedPage(scraper.ScrapedPage):
     def get_previous_page_url(self):
         if elt := self.soup.find("a", {"class": "previous-button"}):
             return elt["href"]

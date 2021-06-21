@@ -1,11 +1,38 @@
 import abc
 import enum
+import importlib
+import pkgutil
 
 import bs4
 import requests
 
+import veidt.comics
 
-class Page(abc.ABC):
+
+def get_all_comic_slugs():
+    return [info.name for info in pkgutil.walk_packages(veidt.comics.__path__)]
+
+
+class Scraper:
+    def __init__(self, comic_slug):
+        self.comic_slug = comic_slug
+        module = importlib.import_module(f"veidt.comics.{comic_slug}")
+        self.ScrapedPage = module.ScrapedPage
+        self.first_page_url = module.FIRST_PAGE
+        self.comic_name = module.NAME
+        self.comic_authors = module.AUTHOR
+        if isinstance(self.comic_authors, str):
+            self.comic_authors = [self.comic_authors]
+        self.donation_urls = getattr(module, "DONATE", [])
+        if isinstance(self.donation_urls, str):
+            self.donation_urls = [self.donation_urls]
+        self.purchase_urls = getattr(module, "BUY", [])
+        if isinstance(self.purchase_urls, str):
+            self.purchase_urls = [self.purchase_urls]
+        self.completed = getattr(module, "COMPLETED", False)
+
+
+class ScrapedPage(abc.ABC):
     def __init__(self, url, index):
         self.url = url
         self.index = index

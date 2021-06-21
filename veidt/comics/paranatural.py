@@ -4,7 +4,7 @@ import bs4
 import dateparser.search
 import requests
 
-from veidt import interface
+from veidt import scraper
 
 FIRST_PAGE = "https://www.paranatural.net/comic/chapter-1"
 NAME = "Paranatural"
@@ -12,7 +12,7 @@ AUTHOR = "Zack Morrison"
 DONATE = "https://www.patreon.com/paranatural"
 
 
-class Page(interface.Page):
+class ScrapedPage(scraper.ScrapedPage):
     def postfetch(self, shared=None):
         if not shared:
             shared = {

@@ -3,7 +3,7 @@ import re
 import dateparser.search
 import requests
 
-from veidt import interface
+from veidt import scraper
 
 FIRST_PAGE = "https://www.gunnerkrigg.com/?p=1"
 NAME = "Gunnerkrigg Court"
@@ -12,7 +12,7 @@ DONATE = "https://www.patreon.com/gunnerkrigg"
 BUY = "https://www.simonandschuster.com/series/Gunnerkrigg-Court"
 
 
-class Page(interface.Page):
+class ScrapedPage(scraper.ScrapedPage):
     def postfetch(self):
         self.cur_page = int(re.search(r"[0-9]+", self.url).group(0))
 

@@ -1,6 +1,6 @@
 import dateparser
 
-from veidt import interface
+from veidt import scraper
 
 FIRST_PAGE = "https://www.girlgeniusonline.com/comic.php?date=20021104"
 NAME = "Girl Genius"
@@ -9,7 +9,7 @@ DONATE = "https://www.patreon.com/girlgenius"
 BUY = "https://www.girlgeniusonline.com/shop.php/girlgenius.aspx"
 
 
-class Page(interface.Page):
+class ScrapedPage(scraper.ScrapedPage):
     def get_previous_page_url(self):
         if elt := self.soup.find("a", id="topprev"):
             return elt["href"]
