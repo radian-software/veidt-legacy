@@ -18,6 +18,21 @@ app.jinja_env.globals["raise"] = raise_helper
 app.jinja_env.globals["PageContentType"] = PageContentType
 
 
+@app.route("/comic")
+def comics():
+    with Session() as session:
+        comics = session.query(Comic).order_by(Comic.name)
+        return flask.render_template(
+            "comics.djhtml",
+            comics=[{"slug": comic.slug, "name": comic.name} for comic in comics],
+        )
+
+
+@app.route("/comic/<comic>")
+def comic(comic):
+    return flask.redirect(f"/comic/{comic}/1")
+
+
 @app.route("/comic/<comic>/<page>")
 def page(comic, page):
     try:

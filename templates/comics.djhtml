@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Comics</title>
+  </head>
+  <body>
+    <ul>
+      {% for comic in comics %}
+        <li><a href="/comic/{{ comic.slug }}">{{ comic.name }}</a></li>
+      {% endfor %}
+    </ul>
+  </body>
+</html>
