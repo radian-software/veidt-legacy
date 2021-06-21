@@ -63,7 +63,7 @@ class User(Base):
     updated_time_ms = sa.Column(sa.BigInteger, nullable=False)
     sent_verification_email_time_ms = sa.Column(sa.BigInteger)
     account_verified_time_ms = sa.Column(sa.BigInteger)
-    subscription_expires_time_ms = sa.Column(sa.BigInteger)
+    # subscription_expires_time_ms = sa.Column(sa.BigInteger)
 
 
 class Payment(Base):
