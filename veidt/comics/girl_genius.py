@@ -9,14 +9,28 @@ DONATE = "https://www.patreon.com/girlgenius"
 BUY = "https://www.girlgeniusonline.com/shop.php/girlgenius.aspx"
 
 
+# Skipping over
+# https://www.girlgeniusonline.com/comic.php?date=20091027 which is a
+# nonstandard format, and noncanonical anyway.
 class ScrapedPage(scraper.ScrapedPage):
     def get_previous_page_url(self):
         if elt := self.soup.find("a", id="topprev"):
-            return elt["href"].replace("http://", "https://")
+            return (
+                elt["href"]
+                .replace("http://", "https://")
+                .replace(
+                    "20091027",
+                    "20091026",
+                )
+            )
 
     def get_next_page_url(self):
         if elt := self.soup.find("a", id="topnext"):
-            return elt["href"].replace("http://", "https://")
+            return (
+                elt["href"]
+                .replace("http://", "https://")
+                .replace("20091027", "20091028")
+            )
 
     def get_content_url(self):
         return self.soup.find("img", alt="Comic")["src"]
