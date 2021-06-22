@@ -140,7 +140,11 @@ class Updater:
                 page.chapter_num = chapter_num
                 page.updated_time_ms = now_ms
                 page.page_title = scraped_page.get_page_title()
-                page.alt_text = scraped_page.get_alt_text()
+                page.alt_text = (
+                    scraped_page.get_alt_text()
+                    if page.content_type == PageContentType.IMAGE
+                    else None
+                )
                 page.commentary = scraped_page.get_commentary()
                 page.transcript = scraped_page.get_transcript()
                 page.linked_page = scraped_page.get_linked_page()
