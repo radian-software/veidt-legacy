@@ -87,9 +87,7 @@ class Updater:
                             f"Skipping content upload to s3://{s3_bucket}/{s3_path} as it already exists"
                         )
                     else:
-                        logging.info(
-                            f"Uploading content with to s3://{s3_bucket}/{s3_path}"
-                        )
+                        logging.info(f"Uploading content to s3://{s3_bucket}/{s3_path}")
                         boto3.client("s3").upload_fileobj(
                             io.BytesIO(content),
                             s3_bucket,
@@ -117,7 +115,7 @@ class Updater:
                         page.content_url = (
                             f"https://{s3_bucket}.s3.{region}.amazonaws.com/{s3_path}"
                         )
-                        page.content_sha256 = sha256
+                        page.s3_path = s3_path
                     else:
                         page.content_url = requests.compat.urljoin(page_url, url)
                     page.content_type = PageContentType.IMAGE

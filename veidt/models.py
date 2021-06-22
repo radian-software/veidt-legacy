@@ -49,7 +49,8 @@ class Page(Base):
     created_time_ms = sa.Column(sa.BigInteger, nullable=False)
     updated_time_ms = sa.Column(sa.BigInteger, nullable=False)
     tainted = sa.Column(sa.Boolean, nullable=False)
-    content_sha256 = sa.Column(sa.String(64))
+    content_sha256 = sa.Column(sa.String(64))  # DEPRECATED
+    s3_path = sa.Column(sa.Text)
     page_title = sa.Column(sa.Text)
     alt_text = sa.Column(sa.Text)
     commentary = sa.Column(sa.Text)
