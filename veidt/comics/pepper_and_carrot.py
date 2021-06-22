@@ -20,9 +20,11 @@ class ScrapedPage(scraper.ScrapedPage):
         self.url_base = match.group(1)
         self.panel_num = int(match.group(2))
         if shared is None or shared["url_base"] != self.url_base:
+            resp = requests.get(self.url)
+            resp.raise_for_status()
             shared = {
                 "url_base": self.url_base,
-                "soup": bs4.BeautifulSoup(requests.get(self.url).content, "lxml"),
+                "soup": bs4.BeautifulSoup(resp.content, "lxml"),
             }
         self.soup = shared["soup"]
         return shared
@@ -36,7 +38,9 @@ class ScrapedPage(scraper.ScrapedPage):
             if "prev" in elt.text
         ]:
             prev_url = prev_buttons[0]["href"]
-            prev_soup = bs4.BeautifulSoup(requests.get(prev_url).content)
+            resp = requests.get(prev_url)
+            resp.raise_for_status()
+            prev_soup = bs4.BeautifulSoup(resp.content)
             num_panels = len(prev_soup.find_all("div", {"class": "panel"}))
             return f"{prev_url}#veidt-panel-{num_panels}"
 

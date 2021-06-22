@@ -19,7 +19,9 @@ class ScrapedPage(scraper.ScrapedPage):
     def postfetch(self, shared=None):
         if shared is None:
             logging.info(f"Fetching index from {list_url}")
-            soup = bs4.BeautifulSoup(requests.get(list_url).content, "lxml")
+            resp = requests.get(list_url)
+            resp.raise_for_status()
+            soup = bs4.BeautifulSoup(resp.content, "lxml")
             shared = {
                 requests.compat.urljoin(list_url, a["href"]): re.sub(
                     r"Comic [0-9]+: ", "", a.text
@@ -28,10 +30,13 @@ class ScrapedPage(scraper.ScrapedPage):
                     0
                 ].parent.find_all("a")
             }
-            # This is missing from the index page for some reason???
+            # These are missing from the index page for some reason???
             shared[
                 "https://questionablecontent.net/view.php?comic=570"
             ] = "She Missed It All"
+            shared[
+                "https://questionablecontent.net/view.php?comic=870"
+            ] = "Semi-Nakers!"
         self.titles = shared
         return shared
 

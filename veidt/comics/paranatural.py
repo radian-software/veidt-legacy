@@ -15,12 +15,14 @@ DONATE = "https://www.patreon.com/paranatural"
 class ScrapedPage(scraper.ScrapedPage):
     def postfetch(self, shared=None):
         if not shared:
+            resp = requests.get("https://www.paranatural.net/comic/archive")
+            resp.raise_for_status()
             shared = {
                 div.find("a")["href"]: re.sub(
                     r"Ch\. ?[0-9]+ - ", "", div.find("a").text
                 )
                 for div in bs4.BeautifulSoup(
-                    requests.get("https://www.paranatural.net/comic/archive").content,
+                    resp.content,
                     "lxml",
                 ).find_all("div", {"class": "cc-storyline-header"})
             }

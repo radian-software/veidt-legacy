@@ -68,7 +68,9 @@ class Updater:
                 if scraper.avoid_hotlinking and (url := scraped_page.get_content_url()):
                     url = requests.compat.urljoin(page_url, url)
                     logging.info(f"Downloading content from {url}")
-                    content = requests.get(url).content
+                    resp = requests.get(url)
+                    resp.raise_for_status()
+                    content = resp.content
                     sha256 = hashlib.sha256(content).hexdigest()
                     ext = mimetypes.guess_extension(
                         magic.from_buffer(content, mime=True)

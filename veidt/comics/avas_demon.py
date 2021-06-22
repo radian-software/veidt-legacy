@@ -18,12 +18,12 @@ class ScrapedPage(scraper.ScrapedPage):
         self.cur_page = int(re.search(r"[0-9]+", self.url).group(0))
         if not shared:
             timestamp = int(datetime.datetime.now().timestamp())
+            resp = requests.get(f"https://avasdemon.com/js/comicQuickLinks.js")
+            resp.raise_for_status()
             code = bytes.fromhex(
                 re.search(
                     r'ad_cql="([0-9a-f]+)"',
-                    requests.get(
-                        f"https://avasdemon.com/js/comicQuickLinks.js"
-                    ).content.decode(),
+                    resp.content.decode(),
                 ).group(1)
             ).decode()
             shared = {

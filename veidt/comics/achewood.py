@@ -19,7 +19,9 @@ class ScrapedPage(scraper.ScrapedPage):
     def postfetch(self, shared=None):
         if shared is None:
             logging.info(f"Fetching index from {list_url}")
-            soup = bs4.BeautifulSoup(requests.get(list_url).content, "lxml")
+            resp = requests.get(list_url)
+            resp.raise_for_status()
+            soup = bs4.BeautifulSoup(resp.content, "lxml")
             links = [a for dl in soup.find_all("dl") for a in dl.find_all("a")]
             shared = {
                 requests.compat.urljoin(list_url, a["href"]): a.text for a in links
