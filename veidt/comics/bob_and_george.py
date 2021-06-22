@@ -18,9 +18,16 @@ class ScrapedPage(scraper.ScrapedPage):
             return img.find_parent("a")["href"]
 
     def get_content_url(self):
-        return [img for img in self.soup.find_all("img") if "comics" in img["src"]][0][
-            "src"
-        ]
+        if not self.get_iframe_url():
+            return [img for img in self.soup.find_all("img") if "comics" in img["src"]][
+                0
+            ]["src"]
+
+    def get_iframe_url(self):
+        if iframe := self.soup.find("iframe"):
+            return iframe["src"]
+        if self.soup.find("video") or self.soup.find("embed"):
+            return self.url
 
     def get_page_title(self):
         return (

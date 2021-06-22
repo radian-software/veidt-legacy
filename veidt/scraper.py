@@ -48,10 +48,10 @@ class ScrapedPage(abc.ABC):
         kwargs = {}
         if shared:
             kwargs["shared"] = shared
-        self.postfetch(**kwargs)
+        return self.postfetch(**kwargs)
 
     def postfetch(self, shared=None):
-        pass
+        return shared
 
     @abc.abstractmethod
     def get_previous_page_url(self):

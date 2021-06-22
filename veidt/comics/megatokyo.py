@@ -24,13 +24,20 @@ class ScrapedPage(scraper.ScrapedPage):
         if elt := self.soup.find("li", {"class": "next"}):
             return re.sub(r"^\./", "/", elt.find("a")["href"])
 
+    def get_iframe_url(self):
+        if iframe := self.soup.find("iframe"):
+            return iframe["src"]  # https://megatokyo.com/strip/1428
+
     def get_content_url(self):
-        return "/" + self.soup.find("span", id="strip").find("img")["src"]
+        if not self.get_iframe_url():
+            return "/" + self.soup.find("span", id="strip").find("img")["src"]
 
     def get_page_title(self):
         return self.soup.find("div", id="title").text
 
     def get_posted_date(self):
-        return dateparser.search.search_dates(
-            self.soup.find("span", id="strip").find("img")["title"]
-        )[-1][1]
+        # No publish date for the iframe comic, sigh.
+        if not self.get_iframe_url():
+            return dateparser.search.search_dates(
+                self.soup.find("span", id="strip").find("img")["title"]
+            )[-1][1]
