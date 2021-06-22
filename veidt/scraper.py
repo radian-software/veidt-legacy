@@ -108,6 +108,14 @@ class ScrapedPage(abc.ABC):
         """
         pass
 
+    def get_linked_page(self):
+        """
+        Get URL linked from the comic. This is where you end up if you
+        click on the image on its original website, assuming that
+        doesn't just take you to the next page.
+        """
+        pass
+
     def get_posted_date(self):
         """
         Get timestamp when page was posted, as datetime object, or

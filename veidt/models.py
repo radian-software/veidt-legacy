@@ -55,6 +55,7 @@ class Page(Base):
     alt_text = sa.Column(sa.Text)
     commentary = sa.Column(sa.Text)
     transcript = sa.Column(sa.Text)
+    linked_page = sa.Column(sa.Text)
 
 
 class User(Base):
