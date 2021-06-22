@@ -1,6 +1,8 @@
 import re
 
+import bs4
 import dateparser
+import requests
 
 from veidt import scraper
 
@@ -9,8 +11,21 @@ NAME = "Achewood"
 AUTHOR = "Chris Onstad"
 DONATE = "https://achewoodgallery.wordpress.com/support-achewood/"
 
+list_url = "https://www.achewood.com/list.php"
+
 
 class ScrapedPage(scraper.ScrapedPage):
+    def postfetch(self, shared=None):
+        if shared is None:
+            soup = bs4.BeautifulSoup(requests.get(list_url).content, "lxml")
+            shared = {
+                requests.compat.urljoin(list_url, a["href"]): a.text
+                for dl in soup.find_all("dl")
+                for a in dl.find_all("a")
+            }
+        self.titles = shared
+        return shared
+
     def get_previous_page_url(self):
         if elt := self.soup.find("span", {"class": "left"}).find("a"):
             if not re.search(r"date=0+$", elt["href"]):
@@ -22,6 +37,9 @@ class ScrapedPage(scraper.ScrapedPage):
 
     def get_content_url(self):
         return self.soup.find("img", {"class": "comic"})["src"]
+
+    def get_page_title(self):
+        return self.titles[self.url]
 
     def get_posted_date(self):
         return dateparser.parse(self.soup.find("span", {"class": "date"}).text)
