@@ -66,6 +66,7 @@ class Updater:
                 logging.info(f"Scraping page {comic_slug}:{page_num} from {page_url}")
                 shared = scraped_page.fetch(shared=shared)
                 if scraper.avoid_hotlinking and (url := scraped_page.get_content_url()):
+                    url = requests.compat.urljoin(page_url, url)
                     logging.info(f"Downloading content from {url}")
                     content = requests.get(url).content
                     sha256 = hashlib.sha256(content).hexdigest()
@@ -76,6 +77,9 @@ class Updater:
                     s3_bucket = os.environ["S3_BUCKET"]
                     s3_path = f"objects/{sha256}{ext}"
                     if s3_objects is None:
+                        logging.info(
+                            f"Listing objects already uploaded to s3://{s3_bucket}/objects/"
+                        )
                         s3_objects = set(
                             obj.key
                             for obj in boto3.resource("s3")

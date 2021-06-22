@@ -20,9 +20,7 @@ class ScrapedPage(scraper.ScrapedPage):
                     r"Ch\. ?[0-9]+ - ", "", div.find("a").text
                 )
                 for div in bs4.BeautifulSoup(
-                    requests.get(
-                        "https://www.paranatural.net/comic/archive"
-                    ).content.decode(),
+                    requests.get("https://www.paranatural.net/comic/archive").content,
                     "lxml",
                 ).find_all("div", {"class": "cc-storyline-header"})
             }

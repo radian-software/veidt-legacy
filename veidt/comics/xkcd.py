@@ -11,6 +11,10 @@ AUTHOR = "Randall Munroe"
 
 
 class ScrapedPage(scraper.ScrapedPage):
+    def fetch(self):
+        # need to explicitly specify utf-8 for https://xkcd.com/1538/
+        self.soup = bs4.BeautifulSoup(requests.get(self.url).content.decode(), "lxml")
+
     def get_previous_page_url(self):
         url = self.soup.find("a", rel="prev")["href"]
         if url != "#":

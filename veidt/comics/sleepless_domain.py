@@ -23,7 +23,7 @@ class ScrapedPage(scraper.ScrapedPage):
                 for div in bs4.BeautifulSoup(
                     requests.get(
                         "https://www.sleeplessdomain.com/comic/archive"
-                    ).content.decode(),
+                    ).content,
                     "lxml",
                 ).find_all("div", {"class": "cc-storyline-header"})
             }

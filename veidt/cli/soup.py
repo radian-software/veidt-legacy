@@ -16,7 +16,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("url")
 args = parser.parse_args()
 
-soup = bs4.BeautifulSoup(requests.get(args.url).content.decode(), "lxml")
+soup = bs4.BeautifulSoup(requests.get(args.url).content, "lxml")
 
 self = collections.namedtuple("Self", ["soup"])(soup)
 

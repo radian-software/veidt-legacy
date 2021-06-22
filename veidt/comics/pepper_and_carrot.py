@@ -6,9 +6,7 @@ import requests
 
 from veidt import scraper
 
-FIRST_PAGE = (
-    "https://www.peppercarrot.com/en/article234/potion-of-flight&hd=1#veidt-panel-1"
-)
+FIRST_PAGE = "https://www.peppercarrot.com/en/article234/potion-of-flight#veidt-panel-1"
 NAME = "Pepper and Carrot"
 AUTHOR = "David Revoy"
 DONATE = "https://www.peppercarrot.com/en/static12/donate"
@@ -24,9 +22,7 @@ class ScrapedPage(scraper.ScrapedPage):
         if shared is None or shared["url_base"] != self.url_base:
             shared = {
                 "url_base": self.url_base,
-                "soup": bs4.BeautifulSoup(
-                    requests.get(self.url).content.decode(), "lxml"
-                ),
+                "soup": bs4.BeautifulSoup(requests.get(self.url).content, "lxml"),
             }
         self.soup = shared["soup"]
         return shared
@@ -40,9 +36,9 @@ class ScrapedPage(scraper.ScrapedPage):
             if "prev" in elt.text
         ]:
             prev_url = prev_buttons[0]["href"]
-            prev_soup = bs4.BeautifulSoup(requests.get(prev_url).content.decode())
+            prev_soup = bs4.BeautifulSoup(requests.get(prev_url).content)
             num_panels = len(prev_soup.find_all("div", {"class": "panel"}))
-            return f"{prev_url}&hd=1#veidt-panel-{num_panels}"
+            return f"{prev_url}#veidt-panel-{num_panels}"
 
     def get_next_page_url(self):
         num_panels = len(self.soup.find_all("div", {"class": "panel"}))
@@ -55,7 +51,7 @@ class ScrapedPage(scraper.ScrapedPage):
         ]:
             next_url = next_buttons[0]["href"]
             if next_url != "#":
-                return f"{next_url}&hd=1#veidt-panel-1"
+                return f"{next_url}#veidt-panel-1"
 
     def get_content_url(self):
         return self.soup.find_all("div", {"class": "panel"})[self.panel_num - 1].find(

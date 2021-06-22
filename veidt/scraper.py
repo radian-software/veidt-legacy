@@ -44,7 +44,7 @@ class ScrapedPage(abc.ABC):
         self.index = index
 
     def fetch(self, shared=None):
-        self.soup = bs4.BeautifulSoup(requests.get(self.url).content.decode(), "lxml")
+        self.soup = bs4.BeautifulSoup(requests.get(self.url).content, "lxml")
         kwargs = {}
         if shared:
             kwargs["shared"] = shared
