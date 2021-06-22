@@ -2,7 +2,7 @@ import argparse
 
 import requests
 
-import veidt.scraper
+import veidt.update
 
 parser = argparse.ArgumentParser()
 args = parser.parse_args()
