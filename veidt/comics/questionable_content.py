@@ -28,6 +28,10 @@ class ScrapedPage(scraper.ScrapedPage):
                     0
                 ].parent.find_all("a")
             }
+            # This is missing from the index page for some reason???
+            shared[
+                "https://questionablecontent.net/view.php?comic=570"
+            ] = "She Missed It All"
         self.titles = shared
         return shared
 

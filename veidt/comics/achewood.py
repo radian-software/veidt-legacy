@@ -20,11 +20,13 @@ class ScrapedPage(scraper.ScrapedPage):
         if shared is None:
             logging.info(f"Fetching index from {list_url}")
             soup = bs4.BeautifulSoup(requests.get(list_url).content, "lxml")
+            links = [a for dl in soup.find_all("dl") for a in dl.find_all("a")]
             shared = {
-                requests.compat.urljoin(list_url, a["href"]): a.text
-                for dl in soup.find_all("dl")
-                for a in dl.find_all("a")
+                requests.compat.urljoin(list_url, a["href"]): a.text for a in links
             }
+            # The "next" link takes me back to the homepage, instead
+            # of the dated entry. So hardcode it.
+            shared["https://www.achewood.com/index.php"] = links[-1].text
         self.titles = shared
         return shared
 
