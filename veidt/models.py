@@ -50,6 +50,10 @@ class Page(Base):
     updated_time_ms = sa.Column(sa.BigInteger, nullable=False)
     tainted = sa.Column(sa.Boolean, nullable=False)
     content_sha256 = sa.Column(sa.String(64))
+    page_title = sa.Column(sa.Text)
+    alt_text = sa.Column(sa.Text)
+    commentary = sa.Column(sa.Text)
+    transcript = sa.Column(sa.Text)
 
 
 class User(Base):

@@ -102,6 +102,12 @@ class ScrapedPage(abc.ABC):
         """
         pass
 
+    def get_transcript(self):
+        """
+        Get text transcript for page.
+        """
+        pass
+
     def get_posted_date(self):
         """
         Get timestamp when page was posted, as datetime object, or

@@ -52,7 +52,8 @@ class ScrapedPage(scraper.ScrapedPage):
             if "next" in elt.text
         ]:
             next_url = next_buttons[0]["href"]
-            return f"{next_url}&hd=1#veidt-panel-1"
+            if next_url != "#":
+                return f"{next_url}&hd=1#veidt-panel-1"
 
     def get_content_url(self):
         return self.soup.find_all("div", {"class": "panel"})[self.panel_num - 1].find(
