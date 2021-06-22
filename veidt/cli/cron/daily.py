@@ -1,4 +1,5 @@
 import argparse
+import logging
 import os
 
 import requests
@@ -11,4 +12,7 @@ args = parser.parse_args()
 updater = veidt.update.Updater()
 updater.update_all_comics()
 
-requests.get(os.environ["DEAD_MANS_SNITCH_WEBHOOK"])
+webhook = os.environ["DEAD_MANS_SNITCH_WEBHOOK"]
+
+logging.info(f"Reporting success to Dead Man's Snitch at {webhook}")
+requests.get(webhook).raise_for_status()
