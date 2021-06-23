@@ -19,15 +19,24 @@ Otherwise, fill out the template below:
 ### New comic request
 
 * Name of comic:
-* Name of author:
-* Link to donate (or n/a):
-* Link to buy print version (or n/a):
+* Name of author(s):
 * Link to first page:
+* Link to latest page:
+* Link(s) to donate (or n/a):
+* Link(s) to buy print version (or n/a):
 
 <!--
 
-If there's anything nontraditional about this webcomic (e.g. it uses
-video or interactive elements, or the website is laid out
-differently), please add some details about that below:
+Optional---Explain what this webcomic is all about:
+
+-->
+
+
+
+<!--
+
+Optional---Is there anything fancy going on in this webcomic that will
+require special handling, like video or interactive elements? If so,
+explain:
 
 -->
