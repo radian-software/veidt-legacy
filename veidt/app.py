@@ -74,6 +74,11 @@ def index():
     return flask.redirect("/comic")
 
 
+@app.route("/signup")
+def signup():
+    return flask.render_template("signup.djhtml")
+
+
 @app.route("/login")
 def login():
     return flask.render_template("login.djhtml")

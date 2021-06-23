@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Sign up - Veidt</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.3/css/bulma.min.css"
+      integrity="sha512-IgmDkwzs96t4SrChW29No3NXBIBv8baW490zk5aXvhCD8vuZM3yUSkbyTBcXohkySecyzIrUwiF/qV0cuPcL3Q=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+      integrity="sha512-iBBXm8fW90+nuLcSKlbmrPcLa0OT92xO1BIsZ+ywDWZCvqsWgccV3gFoRBv0z+8dLJgyAHIhR35VZc2oM/gI1w=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+  </head>
+  <body style="padding-top: 20px">
+    <div class="container" style="max-width: 500px">
+      <form action="/signup" method="post">
+        <div class="field">
+          <label class="label" for="email">Email address</label>
+          <div class="control has-icons-right">
+            <input id="input-email" class="input" type="email" name="email"/>
+            <span class="icon is-right">
+              <i class="fas fa-envelope"></i>
+            </span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="password">Password</label>
+          <div class="control has-icons-right">
+            <input class="input" type="password" name="password"/>
+            <span class="icon is-right">
+              <i class="fas fa-key"></i>
+            </span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="password-confirm">Confirm password</label>
+          <div class="control has-icons-right">
+            <input class="input" type="password" name="password-confirm"/>
+            <span class="icon is-right">
+              <i class="fas fa-key"></i>
+            </span>
+          </div>
+        </div>
+        <div class="field is-grouped" style="margin-top: 25px">
+          <div class="control">
+            <input class="button is-link" type="submit" value="Create account"></input>
+          </div>
+          <div class="control">
+            <input class="button is-link is-light" type="button" value="Cancel"></input>
+          </div>
+        </div>
+      </form>
+      <div class="content">
+        <ul>
+          <li>
+            We believe that unsolicited emails are spam, and we will never contact you with marketing, feature announcements, or "we miss you" emails.
+          </li>
+          <li>
+            Your email is never shared with anyone, and your password is <a href="https://www.theguardian.com/technology/2016/dec/15/passwords-hacking-hashing-salting-sha-2">hashed and salted</a> using the industry-standard Bcrypt algorithm.
+          </li>
+          <li>
+            Veidt is <a href="https://github.com/raxod502/veidt">open-source</a> and free to use. Terms and conditions do <b>not</b> apply.
+          </li>
+        </ul>
+      </div>
+    </div>
+    <script>
+      "use strict";
+
+      document.getElementById("input-email").focus();
+    </script>
+  </body>
+</html>

@@ -67,6 +67,18 @@ skipped_cartoons = {
         "http://ars.userfriendly.org/cartoons/?id=20150131",
         None,
     ),
+    "http://ars.userfriendly.org/cartoons/?id=20171204": (
+        "http://ars.userfriendly.org/cartoons/?id=20171203",
+        "http://ars.userfriendly.org/cartoons/?id=20171205",
+    ),
+    "http://ars.userfriendly.org/cartoons/?id=20190427": (
+        None,
+        "http://ars.userfriendly.org/cartoons/?id=20190502",
+    ),
+    "http://ars.userfriendly.org/cartoons/?id=20190501": (
+        "http://ars.userfriendly.org/cartoons/?id=20190426",
+        None,
+    ),
 }
 
 

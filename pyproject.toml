@@ -23,7 +23,6 @@ dateparser = "^1.0.0"
 python-dotenv = "^0.18.0"
 psycopg2 = "^2.9.1"
 python-magic = "^0.4.24"
-stripe = "^2.58.0"
 
 [tool.poetry.dev-dependencies]
 
