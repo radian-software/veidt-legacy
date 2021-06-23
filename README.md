@@ -3,7 +3,7 @@
 Veidt is a free webcomic aggregator. It allows you to read your
 favorite free webcomics in a single place with a uniform interface.
 
-Read online at <https://veidt.herokuapp.com/>.
+Read online at <https://veidt.enterprises>.
 
 Veidt downloads webcomics and checks for updates using [a small Python
 script for each webcomic](veidt/comics), and stores the information in
@@ -20,11 +20,9 @@ that would be unfair to them.
 To address this concern, I require you to create a free user account
 for Veidt, and keep usage analytics. If Veidt ever attracts a
 significant number of users, then I plan to start charging a small
-monthly subscription fee. Revenue from subscriptions will be used to
-cover server hosting costs, and then the remainder will go directly to
-the creators of the webcomics hosted on Veidt, in proportion to page
-views or a similar metric. I do not plan to take any revenue as
-profit.
+monthly subscription fee. Revenue from subscriptions will go directly
+to the creators of the webcomics hosted on Veidt (less server hosting
+costs).
 
 No matter what happens, Veidt will remain open-source forever.
 
