@@ -12,10 +12,6 @@ class PageContentType(enum.Enum):
     IFRAME = 2
 
 
-class SubscriptionPlan(enum.Enum):
-    MONTHLY_STANDARD = 1
-
-
 class Comic(Base):
 
     __tablename__ = "comic"

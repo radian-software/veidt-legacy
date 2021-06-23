@@ -1,0 +1,7 @@
+.actually-not-a-button {
+  padding: 0;
+  border: 0;
+  vertical-align: inherit;
+  line-height: inherit;
+  height: inherit;
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <title>Settings - Veidt</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.3/css/bulma.min.css"
+      integrity="sha512-IgmDkwzs96t4SrChW29No3NXBIBv8baW490zk5aXvhCD8vuZM3yUSkbyTBcXohkySecyzIrUwiF/qV0cuPcL3Q=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+  </head>
+  <style>
+    {% include "link-buttons.css" %}
+
+    .settings-section {
+      margin-top: 2rem;
+      margin-bottom: 0.5rem !important;
+    }
+  </style>
+  <body style="padding-top: 20px; padding-bottom: 20px">
+    <div class="container" style="max-width: 650px">
+      <h1 class="title">Settings</h1>
+      <h2 class="title is-4 settings-section">Email address</h2>
+      {% with verified = user.sent_verification_email_time_ms %}
+        {% if verified %}
+          <p>Your email address is <b>{{ user.email }}</b>, and you have verified it.</p>
+        {% else %}
+          <form action="/settings/verify-email" method="post">
+            <p>
+              Your email address is <b>{{ user.email }}</b>.
+              You have not yet verified your email; you can
+              <input
+                type="submit"
+                class="button is-ghost actually-not-a-button"
+                value="verify it by clicking here"
+              />. At this time, there is no way to change your email address.
+            </p>
+          </form>
+        {% endif %}
+      {% endwith %}
+      <h2 class="title is-4 settings-section">Delete account</h2>
+      <form action="/settings/delete-account" method="post">
+        <p>
+          Your Veidt account is free and we do not send unsolicited email
+          or share your information with anyone.
+          However, if you want, you can
+          <input
+            type="submit"
+            class="button is-ghost actually-not-a-button"
+            value="delete your account"
+          />
+          and we will immediately delete all your information from Veidt's database.
+          Account deletion is permanent and cannot be undone,
+          although you can later create another account
+          with the same email if you change your mind.
+        </p>
+      </form>
+    </div>
+  </body>
+</html>

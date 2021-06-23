@@ -13,9 +13,11 @@ app.config["USE_SESSION_FOR_NEXT"] = True
 
 class FlaskUser(flask_login.UserMixin):
     def __init__(self, user):
+        if isinstance(user, str):
+            user = int(user)
         if isinstance(user, int):
             with Session() as session:
-                user = session.query(User).filter_by(id=user).first()
+                user = session.query(User).filter_by(id=int(user)).first()
                 if not user:
                     raise ValueError("no such user")
         self.user = user

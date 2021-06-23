@@ -2,23 +2,21 @@ import datetime
 import os
 import re
 import traceback
-from urllib.parse import urlparse
-import uuid
 
 import bcrypt
 import email_validator
 import flask
 import flask_login
 from pyhibp import pwnedpasswords as hibp
-import sendgrid.helpers.mail as sendgrid_mail
 import sentry_sdk
 from zxcvbn import zxcvbn
 
-from veidt import sendgrid_client, Session
+from veidt import Session
 from veidt.app import app
 import veidt.auth
 from veidt.auth import login_manager
 from veidt.models import Comic, Page, PageContentType, User
+from veidt.verify_email import send_verification_email
 
 
 @app.route("/")
@@ -84,38 +82,11 @@ def signup_post_core():
         session.add(user)
         flask_login.login_user(veidt.auth.FlaskUser(user), remember=True)
         session.commit()
-    token = str(uuid.uuid4()).replace("-", "")
-    if os.environ.get("SENDGRID_ENABLED"):
         try:
-            parsed = urlparse(flask.request.base_url)
-            sendgrid_client.mail.send.post(
-                request_body=sendgrid_mail.Mail(
-                    sendgrid_mail.Email(
-                        email=os.environ["SENDGRID_FROM_ADDRESS"], name="Veidt"
-                    ),
-                    sendgrid_mail.To(email),
-                    "Please verify your email address for Veidt",
-                    sendgrid_mail.Content(
-                        "text/plain",
-                        f"""\
-Please click on the following link to verify your email address on Veidt, the free and open-source webcomic aggregator:
-{parsed.scheme}://{parsed.netloc}/verify/{token}
-
-If you didn't create an account on Veidt recently, you may ignore this email.""",
-                    ),
-                ).get()
-            )
+            send_verification_email(session, user)
         except Exception as e:
-            # Don't fail the request.
             traceback.print_exc()
             sentry_sdk.capture_exception(e)
-        else:
-            now_ms = int(datetime.datetime.now().timestamp() * 1000)
-            with Session() as session:
-                user.updated_time_ms = now_ms
-                user.sent_verification_email_time_ms = now_ms
-                user.verification_email_token = token
-                session.commit()
 
 
 @app.route("/signup", methods=["POST"])
@@ -135,6 +106,43 @@ def signup_post():
         if not redirect.startswith("/"):
             redirect = "/"
         return flask.redirect(redirect)
+
+
+@app.route("/verify/<token>")
+@flask_login.login_required
+def verify(token):
+    with Session() as session:
+        user = (
+            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
+        )
+        if not user:
+            # User account might have been deleted. Prompt to log in
+            # again.
+            flask_login.logout_user()
+            return flask.redirect(flask.request.url)
+        already_verified = user.account_verified_time_ms
+        if token != user.verification_email_token:
+            return flask.render_template(
+                "verify.djhtml",
+                status="invalid",
+                already_verified=already_verified,
+                email=user.email,
+            )
+        now_ms = int(datetime.datetime.now().timestamp() * 1000)
+        if now_ms - user.sent_verification_email_time_ms > 7 * 24 * 3600 * 1000:
+            return flask.render_template(
+                "verify.djhtml",
+                status="expired",
+                already_verified=already_verified,
+                email=user.email,
+            )
+        user.account_verified_time_ms = user.sent_verification_email_time_ms
+        return flask.render_template(
+            "verify.djhtml",
+            status="verified",
+            already_verified=already_verified,
+            email=user.email,
+        )
 
 
 @app.route("/login")
@@ -180,6 +188,40 @@ def login_post():
 def logout():
     flask_login.logout_user()
     return flask.redirect("/")
+
+
+@app.route("/settings")
+@flask_login.login_required
+def settings():
+    with Session() as session:
+        user = (
+            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
+        )
+        if not user:
+            # User account might have been deleted. Prompt to log in
+            # again.
+            flask_login.logout_user()
+            return flask.redirect(flask.request.url)
+        return flask.render_template(
+            "settings.djhtml",
+            user=user,
+        )
+
+
+@app.route("/settings/verify-email", methods=["POST"])
+@flask_login.login_required
+def verify_email():
+    with Session() as session:
+        user = (
+            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
+        )
+        if not user:
+            # User account might have been deleted. Prompt to log in
+            # again.
+            flask_login.logout_user()
+            return flask.redirect(flask.request.url)
+        send_verification_email(session, user)
+        return flask.render_template("verification-email-sent.djhtml", email=user.email)
 
 
 @app.route("/comic")
