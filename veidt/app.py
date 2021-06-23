@@ -13,5 +13,6 @@ if app.config["ENV"] != "development":
 
 
 import veidt.auth
+import veidt.rate_limit
 import veidt.routes
 import veidt.templating

@@ -16,6 +16,7 @@ from veidt.app import app
 import veidt.auth
 from veidt.auth import login_manager
 from veidt.models import Comic, Page, PageContentType, User
+from veidt.rate_limit import limiter
 from veidt.verify_email import send_verification_email
 
 
@@ -90,6 +91,7 @@ def signup_post_core():
 
 
 @app.route("/signup", methods=["POST"])
+@limiter.limit("5/day", deduct_when=lambda resp: resp.status_code == 200)
 def signup_post():
     if result := signup_post_core():
         error, status = result
@@ -173,6 +175,7 @@ def login_post_core():
 
 
 @app.route("/login", methods=["POST"])
+@limiter.limit("10/minute", deduct_when=lambda resp: resp.status_code != 200)
 def login_post():
     if result := login_post_core():
         error, status = result
@@ -209,6 +212,7 @@ def settings():
 
 
 @app.route("/settings/verify-email", methods=["POST"])
+@limiter.limit("5/hour", key_func=lambda: flask_login.current_user.get_id())
 @flask_login.login_required
 def verify_email():
     with Session() as session:

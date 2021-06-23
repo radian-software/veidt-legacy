@@ -48,6 +48,9 @@
           </div>
         </div>
       </form>
+      {% if error %}
+        <div class="box has-background-danger-light has-text-danger" style="margin-top: 25px">{{ error }}</div>
+      {% endif %}
     </div>
   </body>
 </html>
