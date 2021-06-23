@@ -123,6 +123,8 @@ that can be implemented for your webcomic.
 * Monitoring
     * Dead Man's Snitch
     * Sentry
+* Metrics
+    * Fathom Analytics
 
 ## Deployment setup
 
