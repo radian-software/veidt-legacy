@@ -90,13 +90,15 @@ def signup_post_core():
             parsed = urlparse(flask.request.base_url)
             sendgrid_client.mail.send.post(
                 request_body=sendgrid_mail.Mail(
-                    sendgrid_mail.Email(os.environ["SENDGRID_FROM_ADDRESS"]),
+                    sendgrid_mail.Email(
+                        email=os.environ["SENDGRID_FROM_ADDRESS"], name="Veidt"
+                    ),
                     sendgrid_mail.To(email),
                     "Please verify your email address for Veidt",
                     sendgrid_mail.Content(
                         "text/plain",
                         f"""\
-Please click on the following link to verify your email address on Veidt:
+Please click on the following link to verify your email address on Veidt, the free and open-source webcomic aggregator:
 {parsed.scheme}://{parsed.netloc}/verify/{token}
 
 If you didn't create an account on Veidt recently, you may ignore this email.""",
