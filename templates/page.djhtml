@@ -9,7 +9,7 @@
     {% elif content_type == PageContentType.IFRAME %}
     <iframe src="{{ content_url }}"></iframe>
     {% else %}
-    {{ raise("unknown content_type") }}
+    {{ abort("unknown content_type") }}
     {% endif %}
   </body>
 </html>

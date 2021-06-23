@@ -1,4 +1,5 @@
 import base64
+import datetime
 import os
 
 import bcrypt
@@ -15,6 +16,19 @@ def raise_helper(msg):
     raise Exception(msg)
 
 
+def join_with_commas(items):
+    assert items
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return f"{items[0]} and {items[1]}"
+    return ", ".join(items[:-1]) + f", and {items[-1]}"
+
+
+def ms_to_date(ms):
+    return datetime.datetime.fromtimestamp(ms / 1000).strftime("%B %-d, %Y")
+
+
 app = flask.Flask(__name__, template_folder=os.path.abspath("templates"))
 app.secret_key = base64.b64decode(os.environ["FLASK_SECRET_KEY"])
 
@@ -28,8 +42,10 @@ login_manager.login_view = "login"
 app.config["USE_SESSION_FOR_NEXT"] = True
 
 
-app.jinja_env.globals["raise"] = raise_helper
+app.jinja_env.globals["abort"] = raise_helper
 app.jinja_env.globals["PageContentType"] = PageContentType
+app.jinja_env.globals["join_with_commas"] = join_with_commas
+app.jinja_env.globals["ms_to_date"] = ms_to_date
 
 
 class FlaskUser(flask_login.UserMixin):
@@ -93,14 +109,35 @@ def comics():
         comics = session.query(Comic).order_by(Comic.name)
         return flask.render_template(
             "comics.djhtml",
-            comics=[{"slug": comic.slug, "name": comic.name} for comic in comics],
+            comics=comics,
         )
 
 
-@app.route("/comic/<comic>")
+@app.route("/comic/<comic_slug>")
 @flask_login.login_required
-def comic(comic):
-    return flask.redirect(f"/comic/{comic}/1")
+def comic(comic_slug):
+    with Session() as session:
+        comic = session.query(Comic).filter_by(slug=comic_slug).first()
+        if not comic:
+            flask.abort(404)
+        first_page = (
+            session.query(Page)
+            .filter_by(comic_slug=comic_slug)
+            .order_by(Page.page_num)
+            .first()
+        )
+        last_page = (
+            session.query(Page)
+            .filter_by(comic_slug=comic_slug)
+            .order_by(Page.page_num.desc())
+            .first()
+        )
+        return flask.render_template(
+            "comic.djhtml",
+            comic=comic,
+            first_page=first_page,
+            last_page=last_page,
+        )
 
 
 @app.route("/comic/<comic>/<page>")

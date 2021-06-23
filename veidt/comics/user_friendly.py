@@ -35,6 +35,38 @@ skipped_cartoons = {
         "http://ars.userfriendly.org/cartoons/?id=20121031",
         "http://ars.userfriendly.org/cartoons/?id=20121102",
     ),
+    "http://ars.userfriendly.org/cartoons/?id=20121201": (
+        None,
+        "http://ars.userfriendly.org/cartoons/?id=20121203",
+    ),
+    "http://ars.userfriendly.org/cartoons/?id=20121202": (
+        "http://ars.userfriendly.org/cartoons/?id=20121130",
+        None,
+    ),
+    "http://ars.userfriendly.org/cartoons/?id=20130603": (
+        "http://ars.userfriendly.org/cartoons/?id=20130602",
+        "http://ars.userfriendly.org/cartoons/?id=20130604",
+    ),
+    "http://ars.userfriendly.org/cartoons/?id=20140401": (
+        None,
+        "http://ars.userfriendly.org/cartoons/?id=20140403",
+    ),
+    "http://ars.userfriendly.org/cartoons/?id=20140402": (
+        "http://ars.userfriendly.org/cartoons/?id=20140331",
+        None,
+    ),
+    "http://ars.userfriendly.org/cartoons/?id=20140701": (
+        "http://ars.userfriendly.org/cartoons/?id=20140630",
+        "http://ars.userfriendly.org/cartoons/?id=20140702",
+    ),
+    "http://ars.userfriendly.org/cartoons/?id=20150201": (
+        None,
+        "http://ars.userfriendly.org/cartoons/?id=20150204",
+    ),
+    "http://ars.userfriendly.org/cartoons/?id=20150203": (
+        "http://ars.userfriendly.org/cartoons/?id=20150131",
+        None,
+    ),
 }
 
 
