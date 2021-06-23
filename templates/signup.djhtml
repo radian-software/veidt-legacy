@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <meta charset="utf-8"/>
     <title>Sign up - Veidt</title>
     <link
       rel="stylesheet"
@@ -23,7 +24,12 @@
         <div class="field">
           <label class="label" for="email">Email address</label>
           <div class="control has-icons-right">
-            <input id="input-email" class="input" type="email" name="email"/>
+            <input
+              id="input-email" class="input" type="email" name="email" value="{{ prefill_email }}"
+              {% if not prefill_email %}
+                autofocus
+              {% endif %}
+            />
             <span class="icon is-right">
               <i class="fas fa-envelope"></i>
             </span>
@@ -32,7 +38,12 @@
         <div class="field">
           <label class="label" for="password">Password</label>
           <div class="control has-icons-right">
-            <input class="input" type="password" name="password"/>
+            <input
+              class="input" type="password" name="password"
+              {% if prefill_email %}
+                autofocus
+              {% endif %}
+            />
             <span class="icon is-right">
               <i class="fas fa-key"></i>
             </span>
@@ -56,6 +67,9 @@
           </div>
         </div>
       </form>
+      {% if error %}
+        <div class="box has-background-danger-light has-text-danger" style="margin-top: 25px">{{ error }}</div>
+      {% endif %}
       <div class="content">
         <ul>
           <li>
@@ -70,10 +84,5 @@
         </ul>
       </div>
     </div>
-    <script>
-      "use strict";
-
-      document.getElementById("input-email").focus();
-    </script>
   </body>
 </html>

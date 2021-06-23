@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <meta charset="utf-8"/>
     <title>Login - Veidt</title>
     <link
       rel="stylesheet"
@@ -23,7 +24,7 @@
         <div class="field">
           <label class="label" for="email">Email address</label>
           <div class="control has-icons-right">
-            <input id="input-email" class="input" type="email" name="email"/>
+            <input id="input-email" class="input" type="email" name="email" autofocus/>
             <span class="icon is-right">
               <i class="fas fa-envelope"></i>
             </span>
@@ -40,18 +41,13 @@
         </div>
         <div class="field is-grouped" style="margin-top: 25px">
           <div class="control">
-            <input class="button is-link" type="submit" value="Log in"></input>
+            <input class="button is-link" type="submit" value="Log in"/>
           </div>
           <div class="control">
-            <input class="button is-link is-light" type="button" value="Cancel"></input>
+            <input class="button is-link is-light" type="button" value="Cancel"/>
           </div>
         </div>
       </form>
     </div>
-    <script>
-      "use strict";
-
-      document.getElementById("input-email").focus();
-    </script>
   </body>
 </html>

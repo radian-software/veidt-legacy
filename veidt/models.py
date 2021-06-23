@@ -68,4 +68,5 @@ class User(Base):
     created_time_ms = sa.Column(sa.BigInteger, nullable=False)
     updated_time_ms = sa.Column(sa.BigInteger, nullable=False)
     sent_verification_email_time_ms = sa.Column(sa.BigInteger)
+    verification_email_token = sa.Column(sa.String(32))
     account_verified_time_ms = sa.Column(sa.BigInteger)
