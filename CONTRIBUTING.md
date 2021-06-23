@@ -132,9 +132,11 @@ We have a free-tier Heroku app configured with
 Config vars are:
 
 ```
+ALT_DOMAINS=www.veidt.enterprises,veidt.herokuapp.com
 AWS_ACCESS_KEY_ID=redacted
 AWS_REGION=us-west-1
 AWS_SECRET_ACCESS_KEY=redacted
+CANONICAL_DOMAIN=veidt.enterprises
 DATABASE_URL=postgres://redacted:redacted@ec2-redacted.compute-1.amazonaws.com:5432/redacted
 DEADMANSSNITCH_API_KEY=redacted
 DEAD_MANS_SNITCH_WEBHOOK=https://nosnch.in/redacted

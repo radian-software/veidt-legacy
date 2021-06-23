@@ -1,5 +1,6 @@
 import base64
 import os
+from urllib.parse import urlparse, urlunparse
 
 import flask
 import flask_talisman
@@ -10,6 +11,20 @@ app.secret_key = base64.b64decode(os.environ["FLASK_SECRET_KEY"])
 
 if app.config["ENV"] != "development":
     flask_talisman.Talisman(app, content_security_policy=None)
+
+if canonical_domain := os.environ.get("CANONICAL_DOMAIN"):
+    alt_domains = set()
+    for alt_domain in os.environ.get("ALT_DOMAINS", "").split(","):
+        if alt_domain:
+            alt_domains.add(alt_domain)
+
+    @app.before_request
+    def redirect_alt_domains():
+        parsed = urlparse(flask.request.url)
+        if parsed.netloc in alt_domains:
+            return flask.redirect(
+                urlunparse(parsed._replace(netloc=canonical_domain)), 301
+            )
 
 
 import veidt.auth
