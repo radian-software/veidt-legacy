@@ -1,15 +1,65 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>{{ webpage_title }}</title>
+    <title>
+      {{ comic.name }} -
+      {% if page.page_title %}
+        {{ page.page_title }}
+      {% else %}
+        Page {{ page.page_num }}
+      {% endif %}
+    </title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.3/css/bulma.min.css"
+      integrity="sha512-IgmDkwzs96t4SrChW29No3NXBIBv8baW490zk5aXvhCD8vuZM3yUSkbyTBcXohkySecyzIrUwiF/qV0cuPcL3Q=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+      integrity="sha512-iBBXm8fW90+nuLcSKlbmrPcLa0OT92xO1BIsZ+ywDWZCvqsWgccV3gFoRBv0z+8dLJgyAHIhR35VZc2oM/gI1w=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
   </head>
-  <body>
-    {% if content_type == PageContentType.IMAGE %}
-    <img src="{{ content_url }}" />
-    {% elif content_type == PageContentType.IFRAME %}
-    <iframe src="{{ content_url }}"></iframe>
-    {% else %}
-    {{ abort("unknown content_type") }}
-    {% endif %}
+  <body style="padding-top: 20px; padding-bottom: 20px">
+    <div class="container" style="max-width: 650px">
+      <div class="level has-text-centered">
+        <div class="level-item">
+          {{ comic.name }} - Page {{ page.page_num }}
+        </div>
+      </div>
+      {% if page.page_title %}
+        <div class="level has-text-centered">{{ page.page_title }}</div>
+      {% endif %}
+      <nav class="level">
+        <div class="level-item">
+          <button type="button" class="button"><i class="fas fa-angle-double-left"></i></button>
+        </div>
+        <div class="level-item">
+          <button type="button" class="button"><i class="fas fa-angle-left"></i></button>
+        </div>
+        <div class="level-item">
+          <button type="button" class="button"><i class="fas fa-book-open"></i></button>
+        </div>
+        <div class="level-item">
+          <button type="button" class="button"><i class="fas fa-angle-right"></i></button>
+        </div>
+        <div class="level-item">
+          <button type="button" class="button"><i class="fas fa-angle-double-right"></i></button>
+        </div>
+      </nav>
+      <div class="level">
+        {% if page.content_type == PageContentType.IMAGE %}
+          <img src="{{ page.content_url }}" style="width: 100%" />
+        {% elif page.content_type == PageContentType.IFRAME %}
+          <iframe src="{{ page.content_url }}"></iframe>
+        {% else %}
+          {{ abort("unknown content_type") }}
+        {% endif %}
+      </div>
+    </div>
   </body>
 </html>

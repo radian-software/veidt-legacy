@@ -161,7 +161,6 @@ def page(comic, page):
         comic = session.query(Comic).filter_by(slug=comic).first()
         return flask.render_template(
             "page.djhtml",
-            webpage_title=comic.name,
-            content_type=page.content_type,
-            content_url=page.content_url,
+            comic=comic,
+            page=page,
         )
