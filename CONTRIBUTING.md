@@ -113,10 +113,13 @@ that can be implemented for your webcomic.
     * Alembic
 * Crypto
     * bcrypt
-* Infrastructure
+* Hosting
     * Heroku
     * Heroku Postgres
     * Heroku Scheduler
+* DNS
+    * Namecheap
+    * Cloudflare
 * Monitoring
     * Dead Man's Snitch
     * Sentry
@@ -181,3 +184,12 @@ with the following policy attached:
     ]
 }
 ```
+
+## Cost
+
+Veidt was designed with low hosting costs in mind. Here is the
+approximately monthly bill:
+
+* $9 for Heroku Postgres (Hobby Dev)
+* $2.51 for `veidt.enterprises` domain on Namecheap
+* $0.023/GB for AWS S3 (currently 3 GB)
