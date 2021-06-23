@@ -17,6 +17,9 @@ import veidt.scraper
 
 
 class Updater:
+    def __init__(self):
+        self.existing_s3_objects = None
+
     def update_comic(self, comic_slug):
         with Session() as session:
             scraper = veidt.scraper.Scraper(comic_slug)
@@ -78,17 +81,17 @@ class Updater:
                     assert ext
                     s3_bucket = os.environ["S3_BUCKET"]
                     s3_path = f"objects/{sha256}{ext}"
-                    if s3_objects is None:
+                    if self.s3_objects is None:
                         logging.info(
                             f"Listing objects already uploaded to s3://{s3_bucket}/objects/"
                         )
-                        s3_objects = set(
+                        self.s3_objects = set(
                             obj.key
                             for obj in boto3.resource("s3")
                             .Bucket(s3_bucket)
                             .objects.filter(Prefix="objects/")
                         )
-                    if s3_path in s3_objects:
+                    if s3_path in self.s3_objects:
                         logging.info(
                             f"Skipping content upload to s3://{s3_bucket}/{s3_path} as it already exists"
                         )
@@ -99,6 +102,7 @@ class Updater:
                             s3_bucket,
                             s3_path,
                         )
+                        self.s3_objects.add(s3_path)
                 now_ms = int(datetime.datetime.now().timestamp() * 1000)
                 page = (
                     session.query(Page)
