@@ -63,11 +63,13 @@ class Updater:
                 chapter_num = None
             session.commit()
             shared = None
-            s3_objects = None
             while True:
                 scraped_page = scraper.ScrapedPage(page_url, page_num)
                 logging.info(f"Scraping page {comic_slug}:{page_num} from {page_url}")
-                shared = scraped_page.fetch(shared=shared)
+                kwargs = {}
+                if shared:
+                    kwargs["shared"] = shared
+                shared = scraped_page.fetch(**kwargs)
                 if scraper.avoid_hotlinking and (url := scraped_page.get_content_url()):
                     url = requests.compat.urljoin(page_url, url)
                     logging.info(f"Downloading content from {url}")
@@ -81,17 +83,17 @@ class Updater:
                     assert ext
                     s3_bucket = os.environ["S3_BUCKET"]
                     s3_path = f"objects/{sha256}{ext}"
-                    if self.s3_objects is None:
+                    if self.existing_s3_objects is None:
                         logging.info(
                             f"Listing objects already uploaded to s3://{s3_bucket}/objects/"
                         )
-                        self.s3_objects = set(
+                        self.existing_s3_objects = set(
                             obj.key
                             for obj in boto3.resource("s3")
                             .Bucket(s3_bucket)
                             .objects.filter(Prefix="objects/")
                         )
-                    if s3_path in self.s3_objects:
+                    if s3_path in self.existing_s3_objects:
                         logging.info(
                             f"Skipping content upload to s3://{s3_bucket}/{s3_path} as it already exists"
                         )
@@ -102,7 +104,7 @@ class Updater:
                             s3_bucket,
                             s3_path,
                         )
-                        self.s3_objects.add(s3_path)
+                        self.existing_s3_objects.add(s3_path)
                 now_ms = int(datetime.datetime.now().timestamp() * 1000)
                 page = (
                     session.query(Page)
