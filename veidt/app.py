@@ -81,6 +81,8 @@ def signup():
 
 @app.route("/login")
 def login():
+    if flask_login.current_user.is_authenticated:
+        return flask.redirect("/")
     return flask.render_template("login.djhtml")
 
 
@@ -97,7 +99,7 @@ def login_post():
         flask_login.login_user(FlaskUser(user), remember=True)
         redirect = flask.session.get("next", "/")
         if not redirect.startswith("/"):
-            return flask.abort(400)
+            redirect = "/"
         return flask.redirect(redirect)
 
 
@@ -108,7 +110,6 @@ def logout():
 
 
 @app.route("/comic")
-@flask_login.login_required
 def comics():
     with Session() as session:
         comics = session.query(Comic).order_by(Comic.name)
@@ -119,7 +120,6 @@ def comics():
 
 
 @app.route("/comic/<comic_slug>")
-@flask_login.login_required
 def comic(comic_slug):
     with Session() as session:
         comic = session.query(Comic).filter_by(slug=comic_slug).first()
