@@ -1,15 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8"/>
-    <title>Comics</title>
-    <script src="https://cdn.usefathom.com/script.js" data-site="KHVAIGOM" defer></script>
-  </head>
-  <body>
-    <ul>
-      {% for comic in comics %}
-        <li><a href="/comic/{{ comic.slug }}">{{ comic.name }}</a></li>
-      {% endfor %}
-    </ul>
-  </body>
-</html>
+{% from "partials/page.djhtml" import page with context %}
+{% call page(title="Comics") %}
+  <ul>
+    {% for comic in comics %}
+      <li><a href="/{{ comic.slug }}">{{ comic.name }}</a></li>
+    {% endfor %}
+  </ul>
+{% endcall %}

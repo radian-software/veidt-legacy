@@ -1,20 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8"/>
-    <title>Veidt</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.3/css/bulma.min.css"
-      integrity="sha512-IgmDkwzs96t4SrChW29No3NXBIBv8baW490zk5aXvhCD8vuZM3yUSkbyTBcXohkySecyzIrUwiF/qV0cuPcL3Q=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <script src="https://cdn.usefathom.com/script.js" data-site="KHVAIGOM" defer></script>
-  </head>
-  <body>
-    <form action="/logout" method="post">
-      <input class="button is-link" type="submit" value="Log out"/>
-    </form>
-  </body>
-</html>
+{% from "partials/page.djhtml" import page with context %}
+{% call page(title="Veidt") %}
+  <div class="content">
+    <h1>Welcome to Veidt</h1>
+  </div>
+{% endcall %}

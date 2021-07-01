@@ -1,46 +1,40 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8"/>
-    <title>{{ comic.name }}</title>
-    <script src="https://cdn.usefathom.com/script.js" data-site="KHVAIGOM" defer></script>
-  </head>
-  <body>
-    <h1>{{ comic.name }}</h1>
-    <p>By {{ join_with_commas(comic.authors) }}</p>
-    {% if last_page %}
-      <p>
-        {% if first_page.posted_date_ms and last_page.posted_date_ms %}
-          This comic has {{ last_page.page_num }} pages, posted from {{ ms_to_date(first_page.posted_date_ms) }} to {{ ms_to_date(last_page.posted_date_ms) }}.
-        {% else %}
-          This comic has {{ last_page.page_num }} pages.
-        {% endif %}
-        {% if comic.completed %}
-          It is now completed and no more updates are planned.
-        {% endif %}
-      </p>
-      <p><a href="/comic/{{ comic.slug }}/1">Start at the beginning</a></p>
-      <p><a href="/comic/{{ comic.slug }}/{{ last_page.page_num }}">Start at the end</a></p>
-    {% endif %}
-    {% if comic.donation_urls | length == 1 %}
-      <p>Donate at <a href="{{ comic.donation_urls[0] }}">{{ comic.donation_urls[0] }}</a>.</p>
-    {% elif comic.donation_urls | length > 1 %}
-      <p>Donate at:</p>
-      <ul>
-        {% for url in comic.donation_urls %}
-          <li><a href="{{ url }}">{{ url }}</a></li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-    {% if comic.purchase_urls | length == 1 %}
-      <p>Buy in print at <a href="{{ comic.purchase_urls[0] }}">{{ comic.purchase_urls[0] }}</a>.</p>
-    {% elif comic.purchase_urls | length > 1 %}
-      <p>Buy in print at:</p>
-      <ul>
-        {% for url in comic.purchase_urls %}
-          <li><a href="{{ url }}">{{ url }}</a></li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-  </body>
-</html>
+{% from "partials/page.djhtml" import page with context %}
+{% call page(title="About Veidt") %}
+  <h1>{{ comic.name }}</h1>
+  <p>By {{ join_with_commas(comic.authors) }}</p>
+  {% if last_page %}
+    <p>
+      {% if first_page.posted_date_ms and last_page.posted_date_ms %}
+        This comic has {{ last_page.page_num }} pages, posted from {{ ms_to_date(first_page.posted_date_ms) }} to {{ ms_to_date(last_page.posted_date_ms) }}.
+      {% else %}
+        This comic has {{ last_page.page_num }} pages.
+      {% endif %}
+      {% if comic.completed %}
+        It is now completed and no more updates are planned.
+      {% endif %}
+    </p>
+    <p><a href="/{{ comic.slug }}/1">Start at the beginning</a></p>
+    <p><a href="/{{ comic.slug }}/{{ last_page.page_num }}">Start at the end</a></p>
+    <p>Read at <a href="{{ first_page.page_url }}">{{ first_page.page_url }}</a></p>
+  {% endif %}
+  {% if comic.donation_urls | length == 1 %}
+    <p>Donate at <a href="{{ comic.donation_urls[0] }}">{{ comic.donation_urls[0] }}</a>.</p>
+  {% elif comic.donation_urls | length > 1 %}
+    <p>Donate at:</p>
+    <ul>
+      {% for url in comic.donation_urls %}
+        <li><a href="{{ url }}">{{ url }}</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if comic.purchase_urls | length == 1 %}
+    <p>Buy in print at <a href="{{ comic.purchase_urls[0] }}">{{ comic.purchase_urls[0] }}</a>.</p>
+  {% elif comic.purchase_urls | length > 1 %}
+    <p>Buy in print at:</p>
+    <ul>
+      {% for url in comic.purchase_urls %}
+        <li><a href="{{ url }}">{{ url }}</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endcall %}

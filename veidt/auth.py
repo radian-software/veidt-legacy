@@ -1,14 +1,22 @@
+from urllib.parse import quote_plus
+
+import flask
 import flask_login
 
 from veidt import Session
 from veidt.app import app
 from veidt.models import User
 
+
+def login_handler():
+    return flask.redirect(
+        "/login?returnto=" + quote_plus(flask.request.environ["REQUEST_URI"], safe="/?")
+    )
+
+
 login_manager = flask_login.LoginManager()
 login_manager.init_app(app)
-login_manager.login_view = "login"
-
-app.config["USE_SESSION_FOR_NEXT"] = True
+login_manager.unauthorized_handler(login_handler)
 
 
 class FlaskUser(flask_login.UserMixin):

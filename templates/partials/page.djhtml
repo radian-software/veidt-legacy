@@ -1,0 +1,40 @@
+{% macro fancypage() %}
+  <!DOCTYPE html>
+  <html lang="en">
+    <head>
+      <meta charset="utf-8"/>
+      <title>{{ caller("title") }}</title>
+      <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.3/css/bulma.min.css"
+        integrity="sha512-IgmDkwzs96t4SrChW29No3NXBIBv8baW490zk5aXvhCD8vuZM3yUSkbyTBcXohkySecyzIrUwiF/qV0cuPcL3Q=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+      />
+      <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+        integrity="sha512-iBBXm8fW90+nuLcSKlbmrPcLa0OT92xO1BIsZ+ywDWZCvqsWgccV3gFoRBv0z+8dLJgyAHIhR35VZc2oM/gI1w=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+      />
+      <script src="https://cdn.usefathom.com/script.js" data-site="KHVAIGOM" defer></script>
+      {{ caller("head") }}
+    </head>
+    <body>
+      {% include "partials/header-bar.djhtml" %}
+      {{ caller("body") }}
+    </body>
+  </html>
+{% endmacro %}
+
+{% macro page(title) %}
+  {% set caller_ = caller %}
+  {% call(section) fancypage() %}
+  {% if section == "title" %}
+    {{ title }}
+  {% elif section == "body" %}
+    {{ caller_() }}
+  {% endif %}
+  {% endcall %}
+{% endmacro %}

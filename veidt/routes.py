@@ -1,3 +1,4 @@
+import contextlib
 import datetime
 import os
 import re
@@ -22,17 +23,39 @@ from veidt.verify_email import send_verification_email
 
 @app.route("/")
 def index():
-    if flask_login.current_user.is_authenticated:
-        return flask.render_template("index.djhtml")
-    else:
-        return flask.redirect("/comic")
+    with Session() as session:
+        user = (
+            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
+        )
+        if not user:
+            # User account might have been deleted. Prompt to log in
+            # again.
+            flask_login.logout_user()
+            return flask.redirect(flask.request.url)
+        return flask.render_template("index.djhtml", user=user)
+
+
+@app.route("/about")
+def about():
+    with Session() as session:
+        user = (
+            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
+        )
+        if not user:
+            # User account might have been deleted. Prompt to log in
+            # again.
+            flask_login.logout_user()
+            return flask.redirect(flask.request.url)
+        return flask.render_template("about.djhtml", user=user)
 
 
 @app.route("/signup")
 def signup():
     if flask_login.current_user.is_authenticated:
         return flask.redirect("/")
-    return flask.render_template("signup.djhtml", error=None, prefill_email="")
+    return flask.render_template(
+        "signup.djhtml", error=None, prefill_email="", user=None
+    )
 
 
 def signup_post_core():
@@ -100,6 +123,7 @@ def signup_post():
                 "signup.djhtml",
                 error=error,
                 prefill_email=flask.request.form.get("email", ""),
+                user=None,
             ),
             status,
         )
@@ -151,7 +175,12 @@ def verify(token):
 def login():
     if flask_login.current_user.is_authenticated:
         return flask.redirect("/")
-    return flask.render_template("login.djhtml", error=None)
+    return flask.render_template(
+        "login.djhtml",
+        error=None,
+        returnto=flask.request.args.get("returnto", ""),
+        user=None,
+    )
 
 
 def login_post_core():
@@ -179,9 +208,9 @@ def login_post_core():
 def login_post():
     if result := login_post_core():
         error, status = result
-        return flask.render_template("login.djhtml", error=error), status
+        return flask.render_template("login.djhtml", error=error, user=None), status
     else:
-        redirect = flask.session.get("next", "/")
+        redirect = flask.request.form.get("returnto", "/")
         if not redirect.startswith("/"):
             redirect = "/"
         return flask.redirect(redirect)
@@ -225,22 +254,39 @@ def verify_email():
             flask_login.logout_user()
             return flask.redirect(flask.request.url)
         send_verification_email(session, user)
-        return flask.render_template("verification-email-sent.djhtml", email=user.email)
+        return flask.render_template("verification-email-sent.djhtml", user=user)
 
 
-@app.route("/comic")
+@app.route("/comics")
 def comics():
     with Session() as session:
+        user = (
+            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
+        )
+        if not user:
+            # User account might have been deleted. Prompt to log in
+            # again.
+            flask_login.logout_user()
+            return flask.redirect(flask.request.url)
         comics = session.query(Comic).order_by(Comic.name)
         return flask.render_template(
             "comics.djhtml",
             comics=comics,
+            user=user,
         )
 
 
-@app.route("/comic/<comic_slug>")
+@app.route("/<comic_slug>")
 def comic(comic_slug):
     with Session() as session:
+        user = (
+            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
+        )
+        if not user:
+            # User account might have been deleted. Prompt to log in
+            # again.
+            flask_login.logout_user()
+            return flask.redirect(flask.request.url)
         comic = session.query(Comic).filter_by(slug=comic_slug).first()
         if not comic:
             flask.abort(404)
@@ -261,17 +307,25 @@ def comic(comic_slug):
             comic=comic,
             first_page=first_page,
             last_page=last_page,
+            user=user,
         )
 
 
-@app.route("/comic/<comic>/<page>")
-@flask_login.login_required
+@app.route("/<comic>/<page>")
 def page(comic, page):
     try:
         page = int(page)
     except ValueError:
         return flask.abort(404)
     with Session() as session:
+        user = (
+            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
+        )
+        if not user:
+            # User account might have been deleted. Prompt to log in
+            # again.
+            flask_login.logout_user()
+            return flask.redirect(flask.request.url)
         page = (
             session.query(Page)
             .filter_by(
@@ -287,4 +341,5 @@ def page(comic, page):
             "page.djhtml",
             comic=comic,
             page=page,
+            user=user,
         )

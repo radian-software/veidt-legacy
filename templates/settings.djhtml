@@ -1,27 +1,18 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8"/>
-    <title>Settings - Veidt</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.3/css/bulma.min.css"
-      integrity="sha512-IgmDkwzs96t4SrChW29No3NXBIBv8baW490zk5aXvhCD8vuZM3yUSkbyTBcXohkySecyzIrUwiF/qV0cuPcL3Q=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <script src="https://cdn.usefathom.com/script.js" data-site="KHVAIGOM" defer></script>
-  </head>
-  <style>
-    {% include "link-buttons.css" %}
+{% from "partials/page.djhtml" import fancypage with context %}
+{% call(section) fancypage() %}
+  {% if section == "title" %}
+    Settings - Veidt
+  {% elif section == "head" %}
+    <style>
+      {% include "partials/link-buttons.css" %}
 
-    .settings-section {
-      margin-top: 2rem;
-      margin-bottom: 0.5rem !important;
-    }
-  </style>
-  <body style="padding-top: 20px; padding-bottom: 20px">
-    <div class="container" style="max-width: 650px">
+      .settings-section {
+        margin-top: 2rem;
+        margin-bottom: 0.5rem !important;
+      }
+    </style>
+  {% elif section == "body" %}
+    <div class="container" style="max-width: 650px; padding-top: 20px; padding-bottom: 20px">
       <h1 class="title">Settings</h1>
       <h2 class="title is-4 settings-section">Email address</h2>
       {% with verified = user.sent_verification_email_time_ms %}
@@ -59,5 +50,5 @@
         </p>
       </form>
     </div>
-  </body>
-</html>
+  {% endif %}
+{% endcall %}

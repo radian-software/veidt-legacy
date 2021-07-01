@@ -1,57 +1,37 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8"/>
-    <title>Login - Veidt</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.3/css/bulma.min.css"
-      integrity="sha512-IgmDkwzs96t4SrChW29No3NXBIBv8baW490zk5aXvhCD8vuZM3yUSkbyTBcXohkySecyzIrUwiF/qV0cuPcL3Q=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
-      integrity="sha512-iBBXm8fW90+nuLcSKlbmrPcLa0OT92xO1BIsZ+ywDWZCvqsWgccV3gFoRBv0z+8dLJgyAHIhR35VZc2oM/gI1w=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <script src="https://cdn.usefathom.com/script.js" data-site="KHVAIGOM" defer></script>
-  </head>
-  <body style="padding-top: 20px">
-    <div class="container" style="max-width: 500px">
-      <form action="/login" method="post">
-        <div class="field">
-          <label class="label" for="email">Email address</label>
-          <div class="control has-icons-right">
-            <input id="input-email" class="input" type="email" name="email" autofocus/>
-            <span class="icon is-right">
-              <i class="fas fa-envelope"></i>
-            </span>
-          </div>
+{% from "partials/page.djhtml" import page with context %}
+{% call page(title="Log in to Veidt") %}
+  <div class="container" style="max-width: 500px" style="padding-top: 20px">
+    <form action="/login" method="post">
+      <div class="field">
+        <label class="label" for="email">Email address</label>
+        <div class="control has-icons-right">
+          <input id="input-email" class="input" type="email" name="email" autofocus/>
+          <span class="icon is-right">
+            <i class="fas fa-envelope"></i>
+          </span>
         </div>
-        <div class="field">
-          <label class="label" for="password">Password</label>
-          <div class="control has-icons-right">
-            <input class="input" type="password" name="password"/>
-            <span class="icon is-right">
-              <i class="fas fa-key"></i>
-            </span>
-          </div>
+      </div>
+      <div class="field">
+        <label class="label" for="password">Password</label>
+        <div class="control has-icons-right">
+          <input class="input" type="password" name="password"/>
+          <span class="icon is-right">
+            <i class="fas fa-key"></i>
+          </span>
         </div>
-        <div class="field is-grouped" style="margin-top: 25px">
-          <div class="control">
-            <input class="button is-link" type="submit" value="Log in"/>
-          </div>
-          <div class="control">
-            <input class="button is-link is-light" type="button" value="Cancel"/>
-          </div>
+      </div>
+      <div class="field is-grouped" style="margin-top: 25px">
+        <div class="control">
+          <input class="button is-link" type="submit" value="Log in"/>
         </div>
-      </form>
-      {% if error %}
-        <div class="box has-background-danger-light has-text-danger" style="margin-top: 25px">{{ error }}</div>
-      {% endif %}
-    </div>
-  </body>
-</html>
+        <div class="control">
+          <input class="button is-link is-light" type="button" value="Cancel"/>
+        </div>
+      </div>
+      <input type="hidden" name="returnto" value={% returnto %}/>
+    </form>
+    {% if error %}
+      <div class="box has-background-danger-light has-text-danger" style="margin-top: 25px">{{ error }}</div>
+    {% endif %}
+  </div>
+{% endcall %}

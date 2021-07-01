@@ -1,22 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8"/>
-    <title>Verification email sent - Veidt</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.3/css/bulma.min.css"
-      integrity="sha512-IgmDkwzs96t4SrChW29No3NXBIBv8baW490zk5aXvhCD8vuZM3yUSkbyTBcXohkySecyzIrUwiF/qV0cuPcL3Q=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <script src="https://cdn.usefathom.com/script.js" data-site="KHVAIGOM" defer></script>
-  </head>
-  <body style="padding-top: 20px; padding-bottom: 20px">
-    <div class="container" style="max-width: 650px">
-      <p>
-        Check your email at <b>{{ email }}</b> for a link to click. In the meantime, you can <a href="/settings">return to your user settings</a>.
-      </p>
-    </div>
-  </body>
-</html>
+{% from "partials/page.djhtml" import page with context %}
+{% call page(title="Veidt") %}
+  <div class="container" style="max-width: 650px; padding-top: 20px; padding-bottom: 20px">
+    <p>
+      Check your email at <b>{{ user.email }}</b> for a link to click. In the meantime, you can <a href="/settings">return to your user settings</a>.
+    </p>
+  </div>
+{% endcall %}

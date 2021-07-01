@@ -1,0 +1,4 @@
+{% from "partials/page.djhtml" import page with context %}
+{% call page(title="About Veidt") %}
+  This is the About page
+{% endcall %}
