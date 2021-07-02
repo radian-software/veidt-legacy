@@ -1,7 +1,14 @@
 {% from "partials/page.djhtml" import page with context %}
 {% call page(title="Sign up - Veidt") %}
   <div class="container" style="max-width: 500px; padding-top: 20px">
-    <form action="/signup" method="post">
+    <form
+      {% if returnto %}
+        action="/signup?returnto={{ queryencode(returnto) }}"
+      {% else %}
+        action="/signup"
+      {% endif %}
+      method="post"
+    >
       <div class="field">
         <label class="label" for="email">Email address</label>
         <div class="control has-icons-right">

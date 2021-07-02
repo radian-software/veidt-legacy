@@ -21,31 +21,23 @@ from veidt.rate_limit import limiter
 from veidt.verify_email import send_verification_email
 
 
+def get_current_user(session):
+    return (cur_id := flask_login.current_user.get_id()) and (
+        session.query(User).filter_by(id=cur_id).first()
+    )
+
+
 @app.route("/")
 def index():
     with Session() as session:
-        user = (
-            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
-        )
-        if not user:
-            # User account might have been deleted. Prompt to log in
-            # again.
-            flask_login.logout_user()
-            return flask.redirect(flask.request.url)
+        user = get_current_user(session)
         return flask.render_template("index.djhtml", user=user)
 
 
 @app.route("/about")
 def about():
     with Session() as session:
-        user = (
-            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
-        )
-        if not user:
-            # User account might have been deleted. Prompt to log in
-            # again.
-            flask_login.logout_user()
-            return flask.redirect(flask.request.url)
+        user = get_current_user(session)
         return flask.render_template("about.djhtml", user=user)
 
 
@@ -54,7 +46,11 @@ def signup():
     if flask_login.current_user.is_authenticated:
         return flask.redirect("/")
     return flask.render_template(
-        "signup.djhtml", error=None, prefill_email="", user=None
+        "signup.djhtml",
+        error=None,
+        prefill_email="",
+        user=None,
+        returnto=flask.request.args.get("returnto"),
     )
 
 
@@ -72,12 +68,16 @@ def signup_post_core():
         email = email_validator.validate_email(email.strip()).email
     except email_validator.EmailNotValidError:
         return f"'{email}' is not a valid email address.", 422
+    if len(email) > 256:
+        return "Your email address cannot be more than 256 characters.", 422
+    if len(password) > 72:  # maximum for bcrypt
+        return "Your password cannot be more than 72 characters.", 422
     if password != password_confirm:
         return "Your passwords do not match.", 422
     if times_used := hibp.is_password_breached(password):
-        plural = "es" if times_used != 1 else ""
+        plural = "s" if times_used != 1 else ""
         return (
-            f"Your password isn't strong enough. According to the HIBP database, it's been leaked in {times_used} known password breach{plural}.",
+            f"Your password isn't strong enough. According to the HIBP database, it's been leaked publicly {times_used} time{plural} in known password breaches.",
             422,
         )
     report = zxcvbn(password, user_inputs=re.findall(r"\w+", email) + ["veidt"])
@@ -104,8 +104,8 @@ def signup_post_core():
             updated_time_ms=now_ms,
         )
         session.add(user)
-        flask_login.login_user(veidt.auth.FlaskUser(user), remember=True)
         session.commit()
+        flask_login.login_user(veidt.auth.FlaskUser(user), remember=True)
         try:
             send_verification_email(session, user)
         except Exception as e:
@@ -124,11 +124,12 @@ def signup_post():
                 error=error,
                 prefill_email=flask.request.form.get("email", ""),
                 user=None,
+                returnto=flask.request.args.get("returnto"),
             ),
             status,
         )
     else:
-        redirect = flask.session.get("next", "/")
+        redirect = flask.request.args.get("returnto", "/")
         if not redirect.startswith("/"):
             redirect = "/"
         return flask.redirect(redirect)
@@ -138,12 +139,8 @@ def signup_post():
 @flask_login.login_required
 def verify(token):
     with Session() as session:
-        user = (
-            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
-        )
+        user = get_current_user(session)
         if not user:
-            # User account might have been deleted. Prompt to log in
-            # again.
             flask_login.logout_user()
             return flask.redirect(flask.request.url)
         already_verified = user.account_verified_time_ms
@@ -178,9 +175,12 @@ def login():
     return flask.render_template(
         "login.djhtml",
         error=None,
-        returnto=flask.request.args.get("returnto", ""),
+        returnto=flask.request.args.get("returnto"),
         user=None,
     )
+
+
+FAKE_PW_BCRYPT = b"$2b$12$ZBdbZpNdC5vFhZ5AX76ohOPjesxuBMm29XZeHqWw4mv64SH2ZRv.G"
 
 
 def login_post_core():
@@ -196,10 +196,13 @@ def login_post_core():
         return f"'{email}' is not a valid email address.", 400
     with Session() as session:
         user = session.query(User).filter_by(email=email).first()
-        if not user:
-            return f"There is no user account for {email}.", 401
-        if not bcrypt.checkpw(password.encode(), user.pw_bcrypt.encode()):
-            return "Your password is incorrect.", 401
+        # Even if the email is invalid, test against a fake password.
+        # We don't let the user know whether it is the email or the
+        # password that is invalid, and performing the same checks in
+        # both cases prevents timing attacks.
+        pw_bcrypt = user.pw_bcrypt.encode() if user else FAKE_PW_BCRYPT
+        if not bcrypt.checkpw(password.encode(), pw_bcrypt):
+            return "Your email address or password is incorrect.", 401
         flask_login.login_user(veidt.auth.FlaskUser(user), remember=True)
 
 
@@ -208,9 +211,17 @@ def login_post_core():
 def login_post():
     if result := login_post_core():
         error, status = result
-        return flask.render_template("login.djhtml", error=error, user=None), status
+        return (
+            flask.render_template(
+                "login.djhtml",
+                error=error,
+                user=None,
+                returnto=flask.request.args.get("returnto"),
+            ),
+            status,
+        )
     else:
-        redirect = flask.request.form.get("returnto", "/")
+        redirect = flask.request.args.get("returnto", "/")
         if not redirect.startswith("/"):
             redirect = "/"
         return flask.redirect(redirect)
@@ -219,19 +230,18 @@ def login_post():
 @app.route("/logout", methods=["POST"])
 def logout():
     flask_login.logout_user()
-    return flask.redirect("/")
+    redirect = flask.request.args.get("returnto", "/")
+    if not redirect.startswith("/"):
+        redirect = "/"
+    return flask.redirect(redirect)
 
 
 @app.route("/settings")
 @flask_login.login_required
 def settings():
     with Session() as session:
-        user = (
-            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
-        )
+        user = get_current_user(session)
         if not user:
-            # User account might have been deleted. Prompt to log in
-            # again.
             flask_login.logout_user()
             return flask.redirect(flask.request.url)
         return flask.render_template(
@@ -245,12 +255,8 @@ def settings():
 @flask_login.login_required
 def verify_email():
     with Session() as session:
-        user = (
-            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
-        )
+        user = get_current_user(session)
         if not user:
-            # User account might have been deleted. Prompt to log in
-            # again.
             flask_login.logout_user()
             return flask.redirect(flask.request.url)
         send_verification_email(session, user)
@@ -260,14 +266,7 @@ def verify_email():
 @app.route("/comics")
 def comics():
     with Session() as session:
-        user = (
-            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
-        )
-        if not user:
-            # User account might have been deleted. Prompt to log in
-            # again.
-            flask_login.logout_user()
-            return flask.redirect(flask.request.url)
+        user = get_current_user(session)
         comics = session.query(Comic).order_by(Comic.name)
         return flask.render_template(
             "comics.djhtml",
@@ -279,14 +278,7 @@ def comics():
 @app.route("/<comic_slug>")
 def comic(comic_slug):
     with Session() as session:
-        user = (
-            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
-        )
-        if not user:
-            # User account might have been deleted. Prompt to log in
-            # again.
-            flask_login.logout_user()
-            return flask.redirect(flask.request.url)
+        user = get_current_user(session)
         comic = session.query(Comic).filter_by(slug=comic_slug).first()
         if not comic:
             flask.abort(404)
@@ -318,14 +310,6 @@ def page(comic, page):
     except ValueError:
         return flask.abort(404)
     with Session() as session:
-        user = (
-            session.query(User).filter_by(id=flask_login.current_user.get_id()).first()
-        )
-        if not user:
-            # User account might have been deleted. Prompt to log in
-            # again.
-            flask_login.logout_user()
-            return flask.redirect(flask.request.url)
         page = (
             session.query(Page)
             .filter_by(

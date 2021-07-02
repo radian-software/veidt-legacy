@@ -1,4 +1,7 @@
 import datetime
+from urllib.parse import quote_plus
+
+import flask
 
 from veidt.app import app
 from veidt.models import PageContentType
@@ -18,7 +21,17 @@ def join_with_commas(items):
     return ", ".join(items[:-1]) + f", and {items[-1]}"
 
 
+def cur_path():
+    return quote_plus(flask.request.environ["REQUEST_URI"], safe="/?")
+
+
+def queryencode(path):
+    return quote_plus(path, safe="/?")
+
+
 app.jinja_env.globals["abort"] = abort
 app.jinja_env.globals["PageContentType"] = PageContentType
 app.jinja_env.globals["join_with_commas"] = join_with_commas
 app.jinja_env.globals["ms_to_date"] = ms_to_date
+app.jinja_env.globals["cur_path"] = cur_path
+app.jinja_env.globals["queryencode"] = queryencode

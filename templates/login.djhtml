@@ -1,7 +1,14 @@
 {% from "partials/page.djhtml" import page with context %}
 {% call page(title="Log in to Veidt") %}
   <div class="container" style="max-width: 500px" style="padding-top: 20px">
-    <form action="/login" method="post">
+    <form
+      {% if returnto %}
+        action="/login?returnto={{ queryencode(returnto) }}"
+      {% else %}
+        action="/login"
+      {% endif %}
+      method="post"
+    >
       <div class="field">
         <label class="label" for="email">Email address</label>
         <div class="control has-icons-right">
@@ -28,7 +35,6 @@
           <input class="button is-link is-light" type="button" value="Cancel"/>
         </div>
       </div>
-      <input type="hidden" name="returnto" value={% returnto %}/>
     </form>
     {% if error %}
       <div class="box has-background-danger-light has-text-danger" style="margin-top: 25px">{{ error }}</div>
