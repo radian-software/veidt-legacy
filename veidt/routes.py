@@ -310,6 +310,7 @@ def page(comic, page):
     except ValueError:
         return flask.abort(404)
     with Session() as session:
+        user = get_current_user(session)
         page = (
             session.query(Page)
             .filter_by(
