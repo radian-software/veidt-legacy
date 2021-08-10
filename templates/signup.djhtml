@@ -13,7 +13,7 @@
         <label class="label" for="email">Email address</label>
         <div class="control has-icons-right">
           <input
-            id="input-email" class="input" type="email" name="email" value="{{ prefill_email }}"
+            id="input-email" class="input" type="email" name="email" value="{{ prefill_email }}" required
             {% if not prefill_email %}
               autofocus
             {% endif %}
@@ -27,7 +27,7 @@
         <label class="label" for="password">Password</label>
         <div class="control has-icons-right">
           <input
-            class="input" type="password" name="password"
+            class="input" type="password" name="password" required
             {% if prefill_email %}
               autofocus
             {% endif %}
