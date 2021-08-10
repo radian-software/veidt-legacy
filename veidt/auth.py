@@ -10,7 +10,7 @@ from veidt.models import User
 
 def login_handler():
     return flask.redirect(
-        "/login?returnto=" + quote_plus(flask.request.environ["REQUEST_URI"], safe="/?")
+        "/login?returnto=" + quote_plus(flask.request.environ["RAW_URI"], safe="/?")
     )
 
 

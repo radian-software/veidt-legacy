@@ -22,7 +22,7 @@ def join_with_commas(items):
 
 
 def cur_path():
-    return quote_plus(flask.request.environ["REQUEST_URI"], safe="/?")
+    return quote_plus(flask.request.environ["RAW_URI"], safe="/?")
 
 
 def queryencode(path):
