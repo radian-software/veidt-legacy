@@ -35,35 +35,33 @@ class ScrapedPage(scraper.ScrapedPage):
         if prev_buttons := [
             elt
             for elt in self.soup.find_all("a", {"class": "readernavbutton"})
-            if "prev" in elt.text
+            if "Prev" in elt.text
         ]:
             prev_url = prev_buttons[0]["href"]
-            resp = requests.get(prev_url)
-            resp.raise_for_status()
-            prev_soup = bs4.BeautifulSoup(resp.content)
-            num_panels = len(prev_soup.find_all("div", {"class": "panel"}))
-            return f"{prev_url}#veidt-panel-{num_panels}"
+            if prev_url:
+                resp = requests.get(prev_url)
+                resp.raise_for_status()
+                prev_soup = bs4.BeautifulSoup(resp.content)
+                num_panels = len(prev_soup.find_all("article", {"class": "panel"}))
+                return f"{prev_url}#veidt-panel-{num_panels}"
 
     def get_next_page_url(self):
-        num_panels = len(self.soup.find_all("div", {"class": "panel"}))
+        num_panels = len(self.soup.find_all("article", {"class": "panel"}))
         if self.panel_num < num_panels:
             return f"{self.url_base}#veidt-panel-{self.panel_num + 1}"
         if next_buttons := [
             elt
             for elt in self.soup.find_all("a", {"class": "readernavbutton"})
-            if "next" in elt.text
+            if "Next" in elt.text
         ]:
             next_url = next_buttons[0]["href"]
-            if next_url != "#":
+            if next_url:
                 return f"{next_url}#veidt-panel-1"
 
     def get_content_url(self):
-        return self.soup.find_all("div", {"class": "panel"})[self.panel_num - 1].find(
-            "img"
-        )["src"]
-
-    def get_posted_date(self):
-        return dateparser.parse(self.soup.find("time").text.strip())
+        return self.soup.find_all("article", {"class": "panel"})[
+            self.panel_num - 1
+        ].find("img")["src"]
 
     def get_chapter(self):
         return re.sub(
