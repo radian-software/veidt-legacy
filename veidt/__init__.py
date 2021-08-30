@@ -29,5 +29,7 @@ sendgrid_client = sendgrid.SendGridAPIClient(
 
 if dsn := os.environ.get("SENTRY_DSN"):
     sentry_sdk.init(
-        dsn=dsn, integrations=[sentry_flask.FlaskIntegration()], traces_sample_rate=1.0
+        dsn=dsn,
+        integrations=[sentry_flask.FlaskIntegration()],
+        traces_sample_rate=0.0,
     )
