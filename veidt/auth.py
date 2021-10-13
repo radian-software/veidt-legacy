@@ -3,7 +3,6 @@ from urllib.parse import quote_plus
 import flask
 import flask_login
 
-from veidt import Session
 from veidt.app import app
 from veidt.models import User
 
@@ -24,10 +23,8 @@ class FlaskUser(flask_login.UserMixin):
         if isinstance(user, str):
             user = int(user)
         if isinstance(user, int):
-            with Session() as session:
-                user = session.query(User).filter_by(id=int(user)).first()
-                if not user:
-                    raise ValueError("no such user")
+            if not (user := User.query.filter_by(id=int(user)).first()):
+                raise ValueError("no such user")
         self.user = user
 
     def get_id(self):

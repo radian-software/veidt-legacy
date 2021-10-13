@@ -7,9 +7,10 @@ import flask
 import sendgrid.helpers.mail as sendgrid_mail
 
 from veidt import sendgrid_client
+from veidt.app import db
 
 
-def send_verification_email(session, user):
+def send_verification_email(user):
     token = str(uuid.uuid4()).replace("-", "")
     if os.environ.get("SENDGRID_ENABLED"):
         parsed = urlparse(flask.request.base_url)
@@ -34,4 +35,4 @@ If you didn't create an account on Veidt recently, you may ignore this email."""
         user.updated_time_ms = now_ms
         user.sent_verification_email_time_ms = now_ms
         user.verification_email_token = token
-        session.commit()
+        db.session.commit()
