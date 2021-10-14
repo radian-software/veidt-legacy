@@ -4,7 +4,7 @@ import os
 import psycopg2.pool
 
 pool = psycopg2.pool.ThreadedConnectionPool(
-    minconn=0,
+    minconn=5,
     maxconn=10,
     dsn=os.environ["DATABASE_URL"],
 )
