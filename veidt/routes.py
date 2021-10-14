@@ -9,22 +9,18 @@ import email_validator
 import flask
 import flask_login
 from pyhibp import pwnedpasswords as hibp
+from pypika import Order, PostgreSQLQuery as Query
 import sentry_sdk
 from zxcvbn import zxcvbn
 
-from veidt import db
 from veidt.app import app
 import veidt.auth
 from veidt.auth import login_manager
+import veidt.db as db
 from veidt.models import Comic, Page, PageContentType, User
 from veidt.rate_limit import limiter
+from veidt.util import get_current_user, to_obj, to_objs
 from veidt.verify_email import send_verification_email
-
-
-def get_current_user():
-    return (cur_id := flask_login.current_user.get_id()) and (
-        User.query.filter_by(id=cur_id).first()
-    )
 
 
 @app.route("/")
@@ -92,19 +88,22 @@ def signup_post_core():
         return error, 422
     pw_bcrypt = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
     now_ms = int(datetime.datetime.now().timestamp() * 1000)
-    if User.query.filter_by(email=email).first():
-        return f"An account is already registered with email {email}.", 409
-    user = User(
-        email=email,
-        pw_bcrypt=pw_bcrypt,
-        created_time_ms=now_ms,
-        updated_time_ms=now_ms,
-    )
-    db.session.add(user)
-    db.session.commit()
-    flask_login.login_user(veidt.auth.FlaskUser(user), remember=True)
+    with db.txn() as txn:
+        txn.execute(str(Query.from_(User).where(User.email == email).limit(1)))
+        if txn.fetchone():
+            return f"An account is already registered with email {email}.", 409
+        txn.execute(
+            str(
+                Query.into(User)
+                .columns("email", "pw_bcrypt", "created_time_ms", "updated_time_ms")
+                .insert(email, pw_bcrypt, now_ms, now_ms)
+                .returning(User.id)
+            )
+        )
+        (user_id,) = txn.fetchone()
+        flask_login.login_user(veidt.auth.FlaskUser(user_id), remember=True)
     try:
-        send_verification_email(user)
+        send_verification_email()
     except Exception as e:
         traceback.print_exc()
         sentry_sdk.capture_exception(e)
@@ -135,33 +134,43 @@ def signup_post():
 @app.route("/verify/<token>")
 @flask_login.login_required
 def verify(token):
-    if not (user := get_current_user()):
-        flask_login.logout_user()
-        return flask.redirect(flask.request.url)
-    already_verified = user.account_verified_time_ms
-    if token != user.verification_email_token:
+    with db.txn() as txn:
+        if not (
+            user := get_current_user(
+                extra_fields=["sent_verification_email_time_ms"], txn=txn
+            )
+        ):
+            flask_login.logout_user()
+            return flask.redirect(flask.request.url)
+        already_verified = user.account_verified_time_ms
+        if token != user.verification_email_token:
+            return flask.render_template(
+                "verify.djhtml",
+                status="invalid",
+                already_verified=already_verified,
+                email=user.email,
+            )
+        now_ms = int(datetime.datetime.now().timestamp() * 1000)
+        if now_ms - user.sent_verification_email_time_ms > 7 * 24 * 3600 * 1000:
+            return flask.render_template(
+                "verify.djhtml",
+                status="expired",
+                already_verified=already_verified,
+                email=user.email,
+            )
+        txn.execute(
+            str(
+                Query.update(User).set(
+                    User.account_verified_time_ms, user.sent_verification_email_time_ms
+                )
+            )
+        )
         return flask.render_template(
             "verify.djhtml",
-            status="invalid",
+            status="verified",
             already_verified=already_verified,
             email=user.email,
         )
-    now_ms = int(datetime.datetime.now().timestamp() * 1000)
-    if now_ms - user.sent_verification_email_time_ms > 7 * 24 * 3600 * 1000:
-        return flask.render_template(
-            "verify.djhtml",
-            status="expired",
-            already_verified=already_verified,
-            email=user.email,
-        )
-    user.account_verified_time_ms = user.sent_verification_email_time_ms
-    db.session.commit()
-    return flask.render_template(
-        "verify.djhtml",
-        status="verified",
-        already_verified=already_verified,
-        email=user.email,
-    )
 
 
 @app.route("/login")
@@ -190,12 +199,19 @@ def login_post_core():
         email = email_validator.validate_email(email.strip()).email
     except email_validator.EmailNotValidError:
         return f"'{email}' is not a valid email address.", 400
-    user = User.query.filter_by(email=email).first()
-    # Even if the email is invalid, test against a fake password.
-    # We don't let the user know whether it is the email or the
-    # password that is invalid, and performing the same checks in
-    # both cases prevents timing attacks.
-    pw_bcrypt = user.pw_bcrypt.encode() if user else FAKE_PW_BCRYPT
+    with db.cursor() as curs:
+        fields = ["id", "email", "pw_bcrypt"]
+        curs.execute(
+            str(Query.from_(User).select(*fields).where(User.email == email).limit(1))
+        )
+        # Even if the email is invalid, test against a fake password.
+        # We don't let the user know whether it is the email or the
+        # password that is invalid, and performing the same checks in
+        # both cases prevents timing attacks.
+        if user := to_obj(fields, curs.fetchone()):
+            pw_bcrypt = user.pw_bcrypt.encode()
+        else:
+            pw_bcrypt = FAKE_PW_BCRYPT
     password_valid = bcrypt.checkpw(password.encode(), pw_bcrypt)
     if not (user and password_valid):
         return "Your email address or password is incorrect.", 401
@@ -235,7 +251,7 @@ def logout():
 @app.route("/settings")
 @flask_login.login_required
 def settings():
-    if not (user := get_current_user()):
+    if not (user := get_current_user(extra_fields=["sent_verification_email_time_ms"])):
         flask_login.logout_user()
         return flask.redirect(flask.request.url)
     return flask.render_template(
@@ -258,35 +274,71 @@ def verify_email():
 @app.route("/comics")
 def comics():
     user = get_current_user()
-    comics = Comic.query.order_by(Comic.name)
-    return flask.render_template(
-        "comics.djhtml",
-        comics=comics,
-        user=user,
-    )
+    with db.cursor() as curs:
+        fields = ["slug", "name"]
+        curs.execute(str(Query.from_(Comic).select(*fields).orderby(Comic.name)))
+        comics = to_objs(fields, curs.fetchall())
+        return flask.render_template(
+            "comics.djhtml",
+            comics=comics,
+            user=user,
+        )
 
 
 @app.route("/<comic_slug>")
 def comic(comic_slug):
     user = get_current_user()
-    comic = Comic.query.filter_by(slug=comic_slug).first()
-    if not comic:
-        flask.abort(404)
-    first_page = (
-        Page.query.filter_by(comic_slug=comic_slug).order_by(Page.page_num).first()
-    )
-    last_page = (
-        Page.query.filter_by(comic_slug=comic_slug)
-        .order_by(Page.page_num.desc())
-        .first()
-    )
-    return flask.render_template(
-        "comic.djhtml",
-        comic=comic,
-        first_page=first_page,
-        last_page=last_page,
-        user=user,
-    )
+    with db.cursor() as curs:
+        comic_fields = [
+            "slug",
+            "name",
+            "authors",
+            "donation_urls",
+            "purchase_urls",
+            "completed",
+        ]
+        curs.execute(
+            str(
+                Query.from_(Comic)
+                .select(*comic_fields)
+                .where(Comic.slug == comic_slug)
+                .limit(1)
+            )
+        )
+        comic = to_obj(comic_fields, curs.fetchone())
+        page_fields = [
+            "page_num",
+            "posted_date_ms",
+        ]
+        curs.execute(
+            str(
+                Query.from_(Page)
+                .select(*page_fields)
+                .where(Page.comic_slug == comic_slug)
+                .orderby(Page.page_num)
+                .limit(1)
+            )
+        )
+        first_page = to_obj(page_fields, curs.fetchone())
+        curs.execute(
+            str(
+                Query.from_(Page)
+                .select(*page_fields)
+                .where(Page.comic_slug == comic_slug)
+                .orderby(Page.page_num, order=Order.desc)
+                .limit(1)
+            )
+        )
+        last_page = to_obj(page_fields, curs.fetchone())
+        if not (comic and first_page and last_page):
+            flask.abort(404)
+        return flask.render_template(
+            "comic.djhtml",
+            comic=comic,
+            first_page=first_page,
+            last_page=last_page,
+            user=user,
+        )
 
 
 @app.route("/<comic>/<page>")
@@ -296,16 +348,32 @@ def page(comic, page):
     except ValueError:
         return flask.abort(404)
     user = get_current_user()
-    page = Page.query.filter_by(
-        comic_slug=comic,
-        page_num=page,
-    ).first()
-    if not page:
-        return flask.abort(404)
-    comic = Comic.query.filter_by(slug=comic).first()
-    return flask.render_template(
-        "page.djhtml",
-        comic=comic,
-        page=page,
-        user=user,
-    )
+    with db.cursor() as curs:
+        page_fields = ["page_num", "content_url", "content_type", "page_title"]
+        curs.execute(
+            str(
+                Query.from_(Page)
+                .select(*page_fields)
+                .where((Page.comic_slug == comic) & (Page.page_num == page))
+                .limit(1)
+            )
+        )
+        page = to_obj(page_fields, curs.fetchone())
+        comic_fields = ["name"]
+        curs.execute(
+            str(
+                Query.from_(Comic)
+                .select(*comic_fields)
+                .where((Comic.slug == comic))
+                .limit(1)
+            )
+        )
+        comic = to_obj(comic_fields, curs.fetchone())
+        if not (page and comic):
+            return flask.abort(404)
+        return flask.render_template(
+            "page.djhtml",
+            comic=comic,
+            page=page,
+            user=user,
+        )

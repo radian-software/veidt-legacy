@@ -5,6 +5,7 @@ import flask_login
 
 from veidt.app import app
 from veidt.models import User
+import veidt.util as util
 
 
 def login_handler():
@@ -23,7 +24,7 @@ class FlaskUser(flask_login.UserMixin):
         if isinstance(user, str):
             user = int(user)
         if isinstance(user, int):
-            if not (user := User.query.filter_by(id=int(user)).first()):
+            if not (user := util.get_user_by_id(user)):
                 raise ValueError("no such user")
         self.user = user
 

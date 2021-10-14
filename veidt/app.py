@@ -5,15 +5,8 @@ from urllib.parse import urlparse, urlunparse
 import flask
 import flask_talisman
 
-from veidt import db
-
 app = flask.Flask(__name__, template_folder=os.path.abspath("templates"))
 app.secret_key = base64.b64decode(os.environ["FLASK_SECRET_KEY"])
-
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ["DATABASE_URL"]
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-
-db.init_app(app)
 
 if app.config["ENV"] != "development":
     flask_talisman.Talisman(app, content_security_policy=None)

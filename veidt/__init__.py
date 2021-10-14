@@ -2,7 +2,6 @@ import logging
 import os
 
 import dotenv
-import flask_sqlalchemy
 import pyhibp
 import sendgrid
 import sentry_sdk
@@ -12,10 +11,9 @@ logging.basicConfig(level=logging.INFO)
 
 dotenv.load_dotenv()
 
+# Make the DSN format used by Heroku compatible with psycopg.
 if url := os.environ.get("DATABASE_URL"):
     os.environ["DATABASE_URL"] = url.replace("postgres://", "postgresql://")
-
-db = flask_sqlalchemy.SQLAlchemy(session_options={"autocommit": True})
 
 pyhibp.set_user_agent("Veidt/1.0 (+https://github.com/raxod502/veidt)")
 

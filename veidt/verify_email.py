@@ -4,15 +4,22 @@ from urllib.parse import urlparse
 import uuid
 
 import flask
+from pypika import PostgreSQLQuery as Query
 import sendgrid.helpers.mail as sendgrid_mail
 
 from veidt import sendgrid_client
-from veidt import db
+import veidt.db as db
+from veidt.models import User
+from veidt.util import get_current_user
 
 
-def send_verification_email(user):
+def send_verification_email():
     token = str(uuid.uuid4()).replace("-", "")
-    if os.environ.get("SENDGRID_ENABLED"):
+    if not os.environ.get("SENDGRID_ENABLED"):
+        return
+    with db.txn() as txn:
+        if not (user := get_current_user(fields=["id", "email"], txn=txn)):
+            return
         parsed = urlparse(flask.request.base_url)
         sendgrid_client.mail.send.post(
             request_body=sendgrid_mail.Mail(
@@ -32,7 +39,6 @@ If you didn't create an account on Veidt recently, you may ignore this email."""
             ).get()
         )
         now_ms = int(datetime.datetime.now().timestamp() * 1000)
-        user.updated_time_ms = now_ms
-        user.sent_verification_email_time_ms = now_ms
-        user.verification_email_token = token
-        db.session.commit()
+        Query.update(User).set(User.updated_time_ms, now_ms).set(
+            User.sent_verification_email_time_ms, now_ms
+        ).set(User.verification_email_token, token).where(User.id == user.id)

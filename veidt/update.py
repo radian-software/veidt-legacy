@@ -9,7 +9,6 @@ import boto3
 import boto3.session
 import magic
 import requests
-import sqlalchemy as sa
 
 from veidt import db
 from veidt.models import Comic, Page, PageContentType

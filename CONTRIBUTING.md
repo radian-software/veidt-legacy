@@ -108,8 +108,8 @@ that can be implemented for your webcomic.
 * Storage
     * AWS S3
     * PostgreSQL
-* ORM
-    * SQLAlchemy
+* Query
+    * PyPika
     * Alembic
 * Crypto
     * bcrypt
