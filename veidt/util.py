@@ -32,8 +32,7 @@ def get_user_by_id(user_id, extra_fields=[], txn=None):
         return to_obj(fields, curs.fetchone())
 
     if txn:
-        with txn.cursor() as curs:
-            return doit(curs)
+        return doit(txn)
     else:
         with db.cursor() as curs:
             return doit(curs)

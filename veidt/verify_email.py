@@ -18,7 +18,7 @@ def send_verification_email():
     if not os.environ.get("SENDGRID_ENABLED"):
         return
     with db.txn() as txn:
-        if not (user := get_current_user(fields=["id", "email"], txn=txn)):
+        if not (user := get_current_user(txn=txn)):
             return
         parsed = urlparse(flask.request.base_url)
         sendgrid_client.mail.send.post(
@@ -39,6 +39,12 @@ If you didn't create an account on Veidt recently, you may ignore this email."""
             ).get()
         )
         now_ms = int(datetime.datetime.now().timestamp() * 1000)
-        Query.update(User).set(User.updated_time_ms, now_ms).set(
-            User.sent_verification_email_time_ms, now_ms
-        ).set(User.verification_email_token, token).where(User.id == user.id)
+        txn.execute(
+            str(
+                Query.update(User)
+                .set(User.updated_time_ms, now_ms)
+                .set(User.sent_verification_email_time_ms, now_ms)
+                .set(User.verification_email_token, token)
+                .where(User.id == user.id)
+            )
+        )

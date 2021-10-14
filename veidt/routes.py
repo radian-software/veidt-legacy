@@ -137,12 +137,17 @@ def verify(token):
     with db.txn() as txn:
         if not (
             user := get_current_user(
-                extra_fields=["sent_verification_email_time_ms"], txn=txn
+                extra_fields=[
+                    "sent_verification_email_time_ms",
+                    "account_verified_time_ms",
+                    "verification_email_token",
+                ],
+                txn=txn,
             )
         ):
             flask_login.logout_user()
             return flask.redirect(flask.request.url)
-        already_verified = user.account_verified_time_ms
+        already_verified = bool(user.account_verified_time_ms)
         if token != user.verification_email_token:
             return flask.render_template(
                 "verify.djhtml",
@@ -160,9 +165,11 @@ def verify(token):
             )
         txn.execute(
             str(
-                Query.update(User).set(
+                Query.update(User)
+                .set(
                     User.account_verified_time_ms, user.sent_verification_email_time_ms
                 )
+                .where(User.id == user.id)
             )
         )
         return flask.render_template(
@@ -251,12 +258,13 @@ def logout():
 @app.route("/settings")
 @flask_login.login_required
 def settings():
-    if not (user := get_current_user(extra_fields=["sent_verification_email_time_ms"])):
+    if not (user := get_current_user(extra_fields=["account_verified_time_ms"])):
         flask_login.logout_user()
         return flask.redirect(flask.request.url)
     return flask.render_template(
         "settings.djhtml",
-        user=user,
+        email=user.email,
+        email_verified=bool(user.account_verified_time_ms),
     )
 
 
@@ -267,7 +275,7 @@ def verify_email():
     if not (user := get_current_user()):
         flask_login.logout_user()
         return flask.redirect(flask.request.url)
-    send_verification_email(user)
+    send_verification_email()
     return flask.render_template("verification-email-sent.djhtml", user=user)
 
 

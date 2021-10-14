@@ -15,19 +15,19 @@
     <div class="container" style="max-width: 650px; padding-top: 20px; padding-bottom: 20px">
       <h1 class="title">Settings</h1>
       <h2 class="title is-4 settings-section">Email address</h2>
-      {% with verified = user.sent_verification_email_time_ms %}
+      {% with verified = email_verified %}
         {% if verified %}
-          <p>Your email address is <b>{{ user.email }}</b>, and you have verified it.</p>
+          <p>Your email address is <b>{{ email }}</b>, and you have verified it.</p>
         {% else %}
           <form action="/settings/verify-email" method="post">
             <p>
-              Your email address is <b>{{ user.email }}</b>.
+              Your email address is <b>{{ email }}</b>.
               You have not yet verified your email; you can
               <input
                 type="submit"
                 class="button is-ghost actually-not-a-button"
                 value="verify it by clicking here"
-              />. At this time, there is no way to change your email address.
+              />.
             </p>
           </form>
         {% endif %}
