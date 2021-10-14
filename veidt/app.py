@@ -3,10 +3,15 @@ import os
 from urllib.parse import urlparse, urlunparse
 
 import flask
+import flask_caching
 import flask_talisman
 
 app = flask.Flask(__name__, template_folder=os.path.abspath("templates"))
 app.secret_key = base64.b64decode(os.environ["FLASK_SECRET_KEY"])
+
+app.config["CACHE_TYPE"] = "SimpleCache"
+
+cache = flask_caching.Cache(app)
 
 if app.config["ENV"] != "development":
     flask_talisman.Talisman(app, content_security_policy=None)

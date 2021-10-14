@@ -3,7 +3,7 @@ from urllib.parse import quote_plus
 import flask
 import flask_login
 
-from veidt.app import app
+from veidt.app import app, cache
 from veidt.models import User
 import veidt.util as util
 
@@ -34,7 +34,11 @@ class FlaskUser(flask_login.UserMixin):
 
 @login_manager.user_loader
 def load_user(user_id):
+    cache_key = f"users_by_id:{user_id}"
+    if user := cache.get(cache_key):
+        return user
     try:
-        return FlaskUser(user_id)
+        cache.set(cache_key, user := FlaskUser(user_id), timeout=86400)
+        return user
     except ValueError:
         return None
