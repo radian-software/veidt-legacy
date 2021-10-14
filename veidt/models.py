@@ -41,7 +41,6 @@ class Page(db.Model):
     created_time_ms = db.Column(db.BigInteger, nullable=False)
     updated_time_ms = db.Column(db.BigInteger, nullable=False)
     tainted = db.Column(db.Boolean, nullable=False)
-    content_sha256 = db.Column(db.String(64))  # DEPRECATED
     s3_path = db.Column(db.Text)
     page_title = db.Column(db.Text)
     alt_text = db.Column(db.Text)
