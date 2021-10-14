@@ -9,7 +9,7 @@
   {% elif section == "body" %}
     <div class="container" style="max-width: 650px; padding-top: 20px; padding-bottom: 20px">
       {% if status == "verified" or already_verified %}
-        <p>Your email address has been verified. You can now <a href="/comic">browse webcomics</a>.</p>
+        <p>Your email address has been verified. You can now <a href="/comics">browse webcomics</a>.</p>
       {% elif status == "invalid" %}
         <p>
           The verification link you followed was not valid
