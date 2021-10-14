@@ -7,7 +7,7 @@ import flask
 import sendgrid.helpers.mail as sendgrid_mail
 
 from veidt import sendgrid_client
-from veidt.app import db
+from veidt import db
 
 
 def send_verification_email(user):

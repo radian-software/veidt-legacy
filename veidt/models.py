@@ -1,6 +1,6 @@
 import enum
 
-from veidt.app import db
+from veidt import db
 
 
 class PageContentType(enum.Enum):

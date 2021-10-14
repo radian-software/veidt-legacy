@@ -11,7 +11,7 @@ import magic
 import requests
 import sqlalchemy as sa
 
-from veidt.app import db
+from veidt import db
 from veidt.models import Comic, Page, PageContentType
 import veidt.scraper
 

@@ -12,7 +12,8 @@ from pyhibp import pwnedpasswords as hibp
 import sentry_sdk
 from zxcvbn import zxcvbn
 
-from veidt.app import app, db
+from veidt import db
+from veidt.app import app
 import veidt.auth
 from veidt.auth import login_manager
 from veidt.models import Comic, Page, PageContentType, User
