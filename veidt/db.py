@@ -5,7 +5,7 @@ import psycopg2.pool
 
 pool = psycopg2.pool.ThreadedConnectionPool(
     minconn=5,
-    maxconn=10,
+    maxconn=20,  # Heroku limit
     dsn=os.environ["DATABASE_URL"],
 )
 
