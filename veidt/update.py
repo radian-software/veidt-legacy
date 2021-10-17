@@ -4,51 +4,83 @@ import io
 import logging
 import mimetypes
 import os
+import types
 
 import boto3
 import boto3.session
 import magic
+from pypika import Order, PostgreSQLQuery as Query
 import requests
 
-from veidt import db
+import veidt.db as db
 from veidt.models import Comic, Page, PageContentType
 import veidt.scraper
+import veidt.util as util
+from veidt.util import to_obj, to_objs
 
 
 class Updater:
     def __init__(self):
         self.existing_s3_objects = None
 
-    def update_comic(self, comic_slug):
+    def _update_comic(self, comic_slug, txn):
         scraper = veidt.scraper.Scraper(comic_slug)
         now_ms = int(datetime.datetime.now().timestamp() * 1000)
         logging.info(f"Updating comic metadata for {comic_slug}")
-        comic = Comic.query.filter_by(slug=comic_slug).first()
-        if not comic:
-            comic = Comic(
+        comic_fields = ["fetched"]
+        txn.execute(
+            str(
+                Query.from_(Comic)
+                .select(*comic_fields)
+                .where(Comic.slug == comic_slug)
+                .limit(1)
+            )
+        )
+        if not (comic := to_obj(txn.fetchone())):
+            comic = types.SimpleNamespace(
                 slug=comic_slug,
                 fetched=False,
                 created_time_ms=now_ms,
             )
-            db.session.add(comic)
+            create_new_comic = True
+        else:
+            create_new_comic = False
         comic.name = scraper.comic_name
         comic.authors = scraper.comic_authors
         comic.donation_urls = scraper.donation_urls
         comic.purchase_urls = scraper.purchase_urls
         comic.completed = scraper.completed
         comic.updated_time_ms = now_ms
-        db.session.commit()
+        if create_new_comic:
+            txn.execute(
+                str(
+                    Query.into(Comic)
+                    .columns(*comic.__dict__)
+                    .insert(*comic.__dict__.values())
+                )
+            )
+        else:
+            query = Query.update(Comic)
+            for field, value in comic.__dict__.items():
+                query = query.set(field, value)
+            txn.execute(str(query.where(Comic.slug == comic_slug)))
         if comic.fetched and scraper.completed:
             logging.info(
                 f"Not checking for updates on {comic_slug} as it is completed and fetched"
             )
             return
         logging.info(f"Checking for updates on {comic_slug}")
-        if last_page := (
-            Page.query.filter_by(comic_slug=comic_slug, tainted=False)
-            .order_by(Page.page_num.desc())
-            .first()
-        ):
+        page_fields = ["page_url", "page_num", "chapter_name", "chapter_num"]
+        txn.execute(
+            str(
+                Query.from_(Page)
+                .select(*page_fields)
+                .where((Page.comic_slug == comic_slug) & (Page.tainted == False))
+                .orderby(Page.page_num, order=Order.desc)
+                .limit(1)
+            )
+        )
+        if last_page := to_obj(page_fields, txn.fetchone()):
             page_url = last_page.page_url
             page_num = last_page.page_num
             chapter_name = last_page.chapter_name
@@ -58,7 +90,6 @@ class Updater:
             page_num = 1
             chapter_name = None
             chapter_num = None
-        db.session.commit()
         shared = None
         while True:
             scraped_page = scraper.ScrapedPage(page_url, page_num)
@@ -101,18 +132,22 @@ class Updater:
                     )
                     self.existing_s3_objects.add(s3_path)
             now_ms = int(datetime.datetime.now().timestamp() * 1000)
-            page = Page.query.filter_by(
-                comic_slug=comic_slug, page_num=page_num
-            ).first()
-            if not page or page.tainted:
-                if page and page.tainted:
-                    db.session.delete(page)
-                page = Page(
-                    comic_slug=comic_slug,
-                    page_num=page_num,
-                    created_time_ms=now_ms,
+            txn.execute(
+                str(
+                    Query.from_(Page)
+                    .select()
+                    .where(
+                        (Page.comic_slug == comic_slug) & (Page.page_num == page_num)
+                    )
+                    .limit(1)
                 )
-                db.session.add(page)
+            )
+            has_existing_page = bool(txn.fetchone())
+            page = types.SimpleNamespace(
+                comic_slug=comic_slug,
+                page_num=page_num,
+                created_time_ms=now_ms,
+            )
             page.page_url = page_url
             if url := scraped_page.get_content_url():
                 if scraper.avoid_hotlinking:
@@ -154,16 +189,47 @@ class Updater:
             page.transcript = scraped_page.get_transcript()
             page.linked_page = scraped_page.get_linked_page()
             page.tainted = False
+            with db.nested_txn():
+                if has_existing_page:
+                    txn.execute(
+                        str(
+                            Query.from_(Page)
+                            .delete()
+                            .where(
+                                (Page.comic_slug == comic_slug)
+                                & (Page.page_num == page_num)
+                            )
+                        )
+                    )
+                txn.execute(
+                    str(
+                        Query.into(Page)
+                        .columns(*page.__dict__)
+                        .insert(*page.__dict__.values())
+                    )
+                )
             if url := scraped_page.get_next_page_url():
                 page_url = requests.compat.urljoin(page_url, url)
                 page_num += 1
             else:
                 logging.info(f"Up to date on {comic_slug}")
-                Page.query.filter_by(tainted=True).delete()
-                comic.fetched = True
-                db.session.commit()
+                txn.execute(str(Query.from_(Page).delete().where(Page.tainted == True)))
+                txn.execute(
+                    str(
+                        Comic.update(Comic)
+                        .set(Comic.fetched, True)
+                        .where(Comic.slug == comic_slug)
+                    )
+                )
                 break
-            db.session.commit()
+
+    def update_comic(self, comic_slug):
+        with db.txn() as txn:
+            with util.advisory_lock(txn, f"update:{comic_slug}"):
+                try:
+                    self._update_comic(comic_slug, txn)
+                finally:
+                    txn.commit()
 
     def update_all_comics(self):
         for comic_slug in veidt.scraper.get_all_comic_slugs():

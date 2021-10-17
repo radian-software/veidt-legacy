@@ -31,7 +31,7 @@ Create a local Postgres database to use for testing:
 
 ```sh
 % sudo -u postgres createdb veidt
-% sudo -u postgres createuser veidt -P
+% sudo -u postgres createuser "$USER" -P
 ```
 
 Now, copy `.env.sample` to `.env` in the project root, and fill in the
