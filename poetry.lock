@@ -376,12 +376,19 @@ requests = ">=2.20.0"
 dev = ["check-manifest", "flake8", "pytest", "pytest-cov", "tox"]
 
 [[package]]
-name = "pypika"
+name = "PyPika"
 version = "0.48.8"
 description = "A SQL query builder API for Python"
 category = "main"
 optional = false
 python-versions = "*"
+develop = false
+
+[package.source]
+type = "git"
+url = "https://github.com/raxod502/pypika.git"
+reference = "fork/1"
+resolved_reference = "ce9535101b8ededbee7abb6d3688724f17188e0e"
 
 [[package]]
 name = "python-dateutil"
@@ -622,7 +629,7 @@ python-versions = "*"
 [metadata]
 lock-version = "1.1"
 python-versions = "^3.8"
-content-hash = "af357a3ce9d2496227464bc57ed5583e9dace7c4d5abf2522d680d2ca8c8d879"
+content-hash = "d50b3771356ed7fa5f6990454312ff4a30e17febf4af8fa0e51108c01b9baccd"
 
 [metadata.files]
 alembic = [
@@ -935,9 +942,7 @@ pyhibp = [
     {file = "pyhibp-4.2.0-py3-none-any.whl", hash = "sha256:4fd8096eef5d840f5144fbfe66a07a5b984c12e4cf4936caea879106f18222ec"},
     {file = "pyhibp-4.2.0.tar.gz", hash = "sha256:825c383e0ac43ac3438dad82e5ddb45773754fbb1b5c3b8ac56669483f2c67ed"},
 ]
-pypika = [
-    {file = "pypika-0.48.8.tar.gz", hash = "sha256:45af481d8523d60f87e308dee6ff5c454f331c8ce3a675e5398fbea6c20fe1b1"},
-]
+PyPika = []
 python-dateutil = [
     {file = "python-dateutil-2.8.1.tar.gz", hash = "sha256:73ebfe9dbf22e832286dafa60473e4cd239f8592f699aa5adaf10050e6e1823c"},
     {file = "python_dateutil-2.8.1-py2.py3-none-any.whl", hash = "sha256:75bb3f31ea686f1197762692a9ee6a7550b59fc6ca3a1f4b5d7e32fb98e2da2a"},

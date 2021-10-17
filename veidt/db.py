@@ -54,11 +54,14 @@ def txn(lock_key=None):
 # https://stackoverflow.com/a/44627863
 @contextlib.contextmanager
 def nested_txn(containing_txn):
-    savepoint_id = uuid.uuid4().hex
+    # Savepoint ID should not be quoted so we cannot use the standard
+    # parameter substitution, must construct the parameter ourselves
+    # with a known-safe value to interpolate.
+    savepoint_id = "nested_txn_" + uuid.uuid4().hex
     try:
-        containing_txn.execute("SAVEPOINT $1", savepoint_id)
-    except Exception:
-        containing_txn.execute("ROLLBACK TO SAVEPOINT $1", savepoint_id)
+        containing_txn.execute(f"SAVEPOINT {savepoint_id}")
         yield
+    except Exception:
+        containing_txn.execute(f"ROLLBACK TO SAVEPOINT {savepoint_id}")
     else:
-        containing_txn.execute("RELEASE SAVEPOINT $1", savepoint_id)
+        containing_txn.execute(f"RELEASE SAVEPOINT {savepoint_id}")

@@ -36,7 +36,7 @@ class Updater:
                 .limit(1)
             )
         )
-        if not (comic := to_obj(txn.fetchone())):
+        if not (comic := to_obj(comic_fields, txn.fetchone())):
             comic = types.SimpleNamespace(
                 slug=comic_slug,
                 fetched=False,
@@ -56,7 +56,7 @@ class Updater:
                 str(
                     Query.into(Comic)
                     .columns(*comic.__dict__)
-                    .insert(*comic.__dict__.values())
+                    .insert(list(comic.__dict__.values()))
                 )
             )
         else:
@@ -135,7 +135,7 @@ class Updater:
             txn.execute(
                 str(
                     Query.from_(Page)
-                    .select()
+                    .select(Page.id)  # can't select zero columns in PyPika
                     .where(
                         (Page.comic_slug == comic_slug) & (Page.page_num == page_num)
                     )
@@ -189,7 +189,7 @@ class Updater:
             page.transcript = scraped_page.get_transcript()
             page.linked_page = scraped_page.get_linked_page()
             page.tainted = False
-            with db.nested_txn():
+            with db.nested_txn(txn):
                 if has_existing_page:
                     txn.execute(
                         str(
@@ -205,7 +205,7 @@ class Updater:
                     str(
                         Query.into(Page)
                         .columns(*page.__dict__)
-                        .insert(*page.__dict__.values())
+                        .insert(list(page.__dict__.values()))
                     )
                 )
             if url := scraped_page.get_next_page_url():
@@ -216,7 +216,7 @@ class Updater:
                 txn.execute(str(Query.from_(Page).delete().where(Page.tainted == True)))
                 txn.execute(
                     str(
-                        Comic.update(Comic)
+                        Query.update(Comic)
                         .set(Comic.fetched, True)
                         .where(Comic.slug == comic_slug)
                     )
