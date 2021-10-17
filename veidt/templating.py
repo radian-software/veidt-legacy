@@ -2,6 +2,7 @@ import datetime
 from urllib.parse import quote_plus
 
 import flask
+import jinja2
 
 from veidt.app import app
 from veidt.models import PageContentType
@@ -35,3 +36,5 @@ app.jinja_env.globals["join_with_commas"] = join_with_commas
 app.jinja_env.globals["ms_to_date"] = ms_to_date
 app.jinja_env.globals["cur_path"] = cur_path
 app.jinja_env.globals["queryencode"] = queryencode
+
+app.jinja_env.undefined = jinja2.StrictUndefined

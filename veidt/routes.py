@@ -263,6 +263,7 @@ def settings():
         return flask.redirect(flask.request.url)
     return flask.render_template(
         "settings.djhtml",
+        user=user,
         email=user.email,
         email_verified=bool(user.account_verified_time_ms),
     )
@@ -316,6 +317,7 @@ def comic(comic_slug):
         comic = to_obj(comic_fields, curs.fetchone())
         page_fields = [
             "page_num",
+            "page_url",
             "posted_date_ms",
         ]
         curs.execute(
