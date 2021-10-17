@@ -3,15 +3,10 @@ import datetime
 import flask_login
 import types
 
-import pypika
 from pypika import PostgreSQLQuery as Query
 
 import veidt.db as db
 from veidt.models import User
-
-
-TakeAdvisoryLock = pypika.CustomFunction("pg_advisory_xact_lock", ["key"])
-ReleaseAdvisoryLock = pypika.CustomFunction("pg_advisory_xact_unlock", ["key"])
 
 
 def ms_to_date(ms):
@@ -26,16 +21,6 @@ def to_obj(fields, row):
 
 def to_objs(fields, rows):
     return [to_obj(fields, row) for row in rows]
-
-
-@contextlib.contextmanager
-def advisory_lock(txn, key):
-    h = hash(key)
-    try:
-        txn.execute(str(Query.select(TakeAdvisoryLock(h))))
-        yield
-    finally:
-        txn.execute(str(Query.select(ReleaseAdvisoryLock(h))))
 
 
 def get_user_by_id(user_id, extra_fields=[], txn=None):

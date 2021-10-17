@@ -110,6 +110,7 @@ that can be implemented for your webcomic.
     * PostgreSQL
 * Query
     * PyPika
+    * Psycopg
     * Alembic
 * Crypto
     * bcrypt

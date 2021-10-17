@@ -1,8 +1,14 @@
 import contextlib
+import hashlib
 import os
 import uuid
 
 import psycopg2.pool
+import pypika
+from pypika import PostgreSQLQuery as Query
+
+
+TakeAdvisoryLock = pypika.CustomFunction("pg_advisory_xact_lock", ["key"])
 
 pool = psycopg2.pool.ThreadedConnectionPool(
     minconn=5,
@@ -28,13 +34,20 @@ def cursor():
             yield curs
 
 
+def take_advisory_lock(txn, key):
+    h = int(hashlib.md5(bytes(key, "utf-8")).hexdigest(), base=16) % (2 ** 63)
+    txn.execute(str(Query.select(TakeAdvisoryLock(h))))
+
+
 @contextlib.contextmanager
-def txn():
+def txn(lock_key=None):
     with conn() as c:
         # Using connection as context manager explicitly establishes a
         # transaction even in autocommit mode.
         with c:
             with c.cursor() as curs:
+                if lock_key:
+                    take_advisory_lock(curs, lock_key)
                 yield curs
 
 

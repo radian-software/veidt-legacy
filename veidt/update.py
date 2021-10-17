@@ -224,12 +224,11 @@ class Updater:
                 break
 
     def update_comic(self, comic_slug):
-        with db.txn() as txn:
-            with util.advisory_lock(txn, f"update:{comic_slug}"):
-                try:
-                    self._update_comic(comic_slug, txn)
-                finally:
-                    txn.commit()
+        with db.txn(lock_key=f"update:{comic_slug}") as txn:
+            try:
+                self._update_comic(comic_slug, txn)
+            finally:
+                txn.connection.commit()
 
     def update_all_comics(self):
         for comic_slug in veidt.scraper.get_all_comic_slugs():
