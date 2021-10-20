@@ -1,7 +1,9 @@
 # Veidt
 
-Veidt is a free webcomic aggregator. It allows you to read your
-favorite free webcomics in a single place with a uniform interface.
+Veidt is an open-source webcomic aggregator. It allows you to read
+your favorite free webcomics in a single place with a uniform
+interface, and (if you want) receive email updates when new chapters
+or pages are posted.
 
 Read online at <https://veidt.enterprises>.
 
@@ -11,25 +13,46 @@ a central database.
 
 ## Is it free?
 
-At present, Veidt is free to use for everyone, and I pay the server
-costs out of pocket. However, if it becomes popular, then Veidt could
-start to take away from the advertising revenue that individual
-creators derive from having people visit their websites directly, and
-that would be unfair to them.
+Veidt requires a small monthly subscription fee. All revenue, minus
+hosting costs, is passed directly to the authors of the webcomics that
+you read on Veidt. I do not take any profit; Veidt is provided as a
+service to the community.
 
-To address this concern, I require you to create a free user account
-for Veidt, and keep usage analytics. If Veidt ever attracts a
-significant number of users, then I plan to start charging a small
-monthly subscription fee. Revenue from subscriptions will go directly
-to the creators of the webcomics hosted on Veidt (less server hosting
-costs).
+At first, I planned to make Veidt free, but then I realized that this
+would be unfair to webcomic authors, who would otherwise be making
+money from advertising and merchandise sold on their websites. I set
+the subscription fee to make sure that authors would make more money,
+not less, from their comics being read through Veidt.
 
-No matter what happens, Veidt will remain open-source forever.
+Naturally, since Veidt is open-source, there is nothing stopping you
+from running your own copy without paying. However, that would be
+lame: authors deserve compensation for their work! If you want to read
+for free, you can always just go to the upstream websites directly.
 
-If you are a creator and you would prefer that your webcomic not be
+If you are an author and you would prefer that your webcomic not be
 viewable on Veidt, just shoot me an email at
 [radon.neon@gmail.com](mailto:radon.neon@gmail.com) and I will replace
-its entry with a redirect to your site.
+its entry with a redirect to your site, no questions asked.
+
+### Pricing
+
+Veidt's pricing is based on making sure that webcomic authors are
+fairly compensated for their work. [From
+Wikipedia](https://en.wikipedia.org/wiki/Business_of_webcomics#Advertisement_and_product_placement),
+a ballpark figure for advertising revenue is $1 to $2 per 1,000
+pageviews. Veidt's pricing should therefore be something in this
+range.
+
+Once Veidt has a nontrivial number of users, I'll be able to calculate
+the average number of pageviews per user per month. To get started,
+however, I looked at my browsing history for the past 2 years and
+found that I had read an average of 875 webcomic pages per month. If
+we take me as a representative user, this would suggest a fair pricing
+of about $1.30/month for Veidt.
+
+To account for additional revenue sources, and to be extra sure that
+authors are being fairly compensated, I've set the initial price at
+$3/month.
 
 ## Can I help?
 
