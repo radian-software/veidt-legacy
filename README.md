@@ -1,5 +1,8 @@
 # Veidt
 
+(Note: abandoned project. I decided against pursuing this model
+because it felt insufficiently ethical.)
+
 Veidt is an open-source webcomic aggregator. It allows you to read
 your favorite free webcomics in a single place with a uniform
 interface, and (if you want) receive email updates when new chapters
